@@ -17,8 +17,8 @@ them, and walk their token tree.
 
 sqlparser tokenizes SQL text and groups the parts it recognizes into a tree of
 statements, clauses, identifiers and expressions. It accepts any input without
-validating it, and makes no assumptions about a particular SQL dialect, so
-vendor extensions and templated SQL parse too. It is a building block for
+validating it, and makes no assumptions about a particular SQL dialect unless
+you name one, so vendor extensions and templated SQL parse too. It is a building block for
 formatters, linters, editors and query analysis tools.
 
 Licensed under the
@@ -43,6 +43,20 @@ import sqlparser
 sqlparser.split("select * from foo; select * from bar;")
 # ['select * from foo;', 'select * from bar;']
 ```
+
+Name a dialect to split scripts the way its tools do, for example T-SQL
+statements without semicolons and `GO` batches, or Oracle PL/SQL blocks
+ended by `/`:
+
+```python
+sqlparser.split("TRUNCATE TABLE stg\nINSERT INTO stg SELECT * FROM src\nGO\n",
+                dialect="tsql")
+# ['TRUNCATE TABLE stg', 'INSERT INTO stg SELECT * FROM src', 'GO']
+```
+
+`sqlparser.dialects.available()` lists the dialect ids. A dialect also sets
+how quotes, escapes, comments and variables are read. See
+[Dialects](docs/source/api.rst) in the API docs.
 
 ### Format a statement
 
@@ -114,6 +128,44 @@ repos:
 
 The hook defaults to `--in-place --reindent`. When overriding `args`, keep
 `--in-place`, or the hook writes to stdout and leaves your files unchanged.
+
+## JavaScript and TypeScript
+
+[`js/`](js/README.md) holds `@clouddwau/sqlparser`, an npm package that runs
+this package in [Pyodide](https://pyodide.org) with typed `split`, `parse`
+and `format`, in Node and browsers. It is not published to npm yet.
+
+## Changes from sqlparse 0.6.1
+
+Without a `dialect`, sqlparser behaves like sqlparse 0.6.1 except for the
+fixes below. The [CHANGELOG](CHANGELOG) has the details.
+
+- **Name.** Import `sqlparser`, install `clouddw-sqlparser`, run
+  `sqlparser-format`. Code written for sqlparse needs only the import
+  changed.
+- **Security.** Bytes that are not valid UTF-8 are decoded as latin-1, as
+  documented: the old fallback decoded escape sequences, so `\x27` inside a
+  string could end it early and smuggle in a second statement. Every lexer
+  rule is checked for super-linear time on adversarial input, and the parser
+  is fuzzed for every dialect.
+- **Limits.** `parse()` allows nesting depth 250 and 500,000 tokens in a
+  group (was 100 and 10,000), so large generated statements parse; `format()`
+  keeps the old limits. `max_grouping_depth` and `max_grouping_tokens` set
+  them for one call. Code that changed `grouping.MAX_GROUPING_*` to limit
+  `parse()` must now change `PARSE_MAX_GROUPING_*` or pass the arguments.
+- **Dialects.** A new `dialect` argument for `split`, `parse`, `format` and
+  the command line reads quotes, escapes, comments and variables, and ends
+  statements, the way a dialect does, from
+  [ETLAtlas](https://github.com/clouddwau/ETLAtlas) profiles. With a dialect,
+  `split()` returns `GO`, `/` and BTEQ dot-commands as statements of their
+  own.
+- **Robustness.** `flatten()`, `str()` and `reindent` no longer recurse or
+  go quadratic on deep or long input, and `Function.get_window()` returns
+  `None` without `OVER`.
+- **New.** `sqlparser.serialize` (parse trees as dicts and JSON) and the
+  JavaScript package.
+- **Tests.** CI benches every change on the ETLAtlas corpus and fails if any
+  corpus case gets worse than sqlparse 0.6.1 or the recorded baseline.
 
 ## Links
 
