@@ -7,7 +7,7 @@
 
 from sqlparser import sql
 from sqlparser import tokens as T
-from sqlparser.utils import indent, offset
+from sqlparser.utils import indent, offset, skip_between
 
 
 class ReindentFilter:
@@ -97,15 +97,7 @@ class ReindentFilter:
                        'GROUP BY', 'ORDER BY', 'UNION', 'VALUES',
                        'SET', 'BETWEEN', 'EXCEPT', 'HAVING', 'LIMIT')
         m_split = T.Keyword, split_words, True
-        tidx, token = tlist.token_next_by(m=m_split, idx=idx)
-
-        if token and token.normalized == 'BETWEEN':
-            tidx, token = self._next_token(tlist, tidx)
-
-            if token and token.normalized == 'AND':
-                tidx, token = self._next_token(tlist, tidx)
-
-        return tidx, token
+        return skip_between(tlist, m_split, idx)
 
     def _split_kwds(self, tlist):
         tidx, token = self._next_token(tlist)

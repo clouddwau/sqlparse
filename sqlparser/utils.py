@@ -126,3 +126,26 @@ def indent(filter_, n=1):
     filter_.indent += n
     yield
     filter_.indent -= n
+
+
+def skip_between(tlist, m, idx=-1):
+    """Return ``(idx, token)`` of the next token in `tlist` after `idx`
+    matching `m`, treating ``BETWEEN x AND y`` as one unit: the ``AND`` that
+    belongs to a ``BETWEEN`` is skipped.
+
+    This is the loop form of a recursive helper the reindent filters used
+    to have, which hit the recursion limit on long chains of
+    ``BETWEEN ... AND`` (sqlparse PR #873).
+    """
+    pending = 0  # BETWEENs still waiting for their AND
+    while True:
+        idx, token = tlist.token_next_by(m=m, idx=idx)
+        if token is not None and token.normalized == 'BETWEEN':
+            pending += 1
+            continue
+        while pending:
+            pending -= 1
+            if token is not None and token.normalized == 'AND':
+                break  # this AND closes a BETWEEN: look further
+        else:
+            return idx, token

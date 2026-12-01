@@ -11,6 +11,12 @@ Notable Changes
   installed side by side.
 * New SECURITY.md for the fork; vulnerabilities are reported through GitHub
   private reporting on clouddwau/sqlparse.
+* SECURITY: bytes input that is not valid UTF-8 is now decoded as latin-1,
+  as the documentation always said. The old ``unicode-escape`` fallback also
+  decoded escape sequences in the SQL text, so ``'`` inside a string
+  literal became a quote: it closed the string early and could turn the rest
+  of the literal into a second statement, e.g. a ``DROP TABLE`` (sqlparse
+  PR #852).
 
 Enhancements
 
@@ -27,6 +33,13 @@ Enhancements
   dialects can be parsed in the same process and from several threads.
   ``FilterStack`` takes ``dialect=`` or ``lexer=``.
 * Dialect lexers read unclosed quoted strings in linear time.
+
+Bug Fixes
+
+* ``Function.get_window()`` returned an error instead of ``None`` for a
+  function without ``OVER`` (sqlparse PR #866).
+* ``reindent`` and ``reindent_aligned`` no longer hit the recursion limit on
+  long chains of ``BETWEEN ... AND`` (sqlparse PR #873).
 
 
 Release 0.6.1 (Nov 01, 2026)

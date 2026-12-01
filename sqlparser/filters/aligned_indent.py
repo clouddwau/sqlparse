@@ -7,7 +7,7 @@
 
 from sqlparser import sql
 from sqlparser import tokens as T
-from sqlparser.utils import indent, offset
+from sqlparser.utils import indent, offset, skip_between
 
 
 class AlignedIndentFilter:
@@ -92,13 +92,8 @@ class AlignedIndentFilter:
 
     def _next_token(self, tlist, idx=-1):
         split_words = T.Keyword, self.split_words, True
-        tidx, token = tlist.token_next_by(m=split_words, idx=idx)
         # treat "BETWEEN x and y" as a single statement
-        if token and token.normalized == 'BETWEEN':
-            tidx, token = self._next_token(tlist, tidx)
-            if token and token.normalized == 'AND':
-                tidx, token = self._next_token(tlist, tidx)
-        return tidx, token
+        return skip_between(tlist, split_words, idx)
 
     def _split_kwds(self, tlist):
         tidx, token = self._next_token(tlist)

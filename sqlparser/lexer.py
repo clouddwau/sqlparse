@@ -166,7 +166,11 @@ class Lexer:
                 try:
                     text = text.decode('utf-8')
                 except UnicodeDecodeError:
-                    text = text.decode('unicode-escape')
+                    # latin-1 maps every byte to one character. The old
+                    # 'unicode-escape' fallback also decoded escape
+                    # sequences such as \x27 in the SQL text, which could
+                    # turn data into a quote and split one statement in two.
+                    text = text.decode('latin-1')
         else:
             raise TypeError(f"Expected text or file-like object, got {type(text)!r}")
 
