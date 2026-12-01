@@ -1,7 +1,10 @@
 """Tests for scripts/regex_audit.py (the lexer ReDoS audit)."""
 import importlib.util
 import re
+import sys
 from pathlib import Path
+
+import pytest
 
 from sqlparser import dialects
 from sqlparser import tokens as T
@@ -11,6 +14,19 @@ _path = Path(__file__).resolve().parent.parent / 'scripts' / 'regex_audit.py'
 _spec = importlib.util.spec_from_file_location('regex_audit', _path)
 regex_audit = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(regex_audit)
+
+
+def traced():
+    """True under a tracer such as coverage.
+
+    A tracer slows every line of Python but not the regex engine, so the
+    linear Python loop of the lexer hides a quadratic regex: timing ratios
+    mean nothing then.
+    """
+    if sys.gettrace() is not None:
+        return True
+    coverage = sys.modules.get('coverage')
+    return bool(coverage and coverage.Coverage.current())
 
 
 def fake_measure(times):
@@ -56,6 +72,7 @@ def test_lexers_with_the_same_rules_are_audited_once():
     assert len(groups) == 3
 
 
+@pytest.mark.skipif(traced(), reason='timing ratios are skewed by tracing')
 def test_audit_finds_a_rule_that_fails_at_every_position():
     # At each position the rule scans to the end of the input and fails,
     # so lexing n characters takes n^2 steps.
