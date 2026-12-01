@@ -158,7 +158,10 @@ fixes below. The [CHANGELOG](CHANGELOG) has the details.
   statements, the way a dialect does, from
   [ETLAtlas](https://github.com/clouddwau/ETLAtlas) profiles. With a dialect,
   `split()` returns `GO`, `/` and BTEQ dot-commands as statements of their
-  own.
+  own, and can return more or fewer statements than sqlparse did. Without
+  one, `split()` behaves as before. See
+  [#3](https://github.com/clouddwau/sqlparse/issues/3) for why vendor syntax
+  needs a dialect, examples of each change, and how to skip separators.
 - **Robustness.** `flatten()`, `str()` and `reindent` no longer recurse or
   go quadratic on deep or long input, and `Function.get_window()` returns
   `None` without `OVER`.
