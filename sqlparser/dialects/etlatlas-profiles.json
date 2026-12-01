@@ -1,0 +1,1061 @@
+{
+  "version": "0.1.0",
+  "schema_version": "v1",
+  "dialects": {
+    "azure-sql": {
+      "name": "Azure SQL Database",
+      "extends": "tsql",
+      "status": "current",
+      "parser_dialects": {
+        "sqlfluff": "tsql",
+        "sqllineage": "tsql",
+        "flowscope": "mssql",
+        "sqlglot": "tsql",
+        "sqlparse": null
+      },
+      "lexical": {
+        "identifier_quotes": [
+          "[]",
+          "\"\""
+        ],
+        "string_quotes": [
+          "''"
+        ],
+        "string_escapes": [
+          "''"
+        ],
+        "string_prefixes": [
+          "N"
+        ],
+        "comments": [
+          "--",
+          "/* */"
+        ],
+        "variables": [
+          "@",
+          "@@"
+        ],
+        "parameters": [
+          "@name"
+        ],
+        "temp_table_prefixes": [
+          "#",
+          "##"
+        ],
+        "terminator": {
+          "char": ";",
+          "required": false
+        },
+        "batch_separator": "GO",
+        "block_delimiters": [
+          "BEGIN/END",
+          "BEGIN TRY/END TRY",
+          "BEGIN CATCH/END CATCH",
+          "BEGIN TRANSACTION/COMMIT"
+        ],
+        "identifier_case": "insensitive",
+        "extra_keywords": [
+          "APPLY",
+          "OUTPUT",
+          "PIVOT",
+          "UNPIVOT",
+          "TOP",
+          "OPENQUERY",
+          "OPENJSON",
+          "OPENROWSET",
+          "EXEC",
+          "EXECUTE",
+          "RAISERROR",
+          "THROW",
+          "ELASTIC",
+          "SYNONYM",
+          "EXTERNAL",
+          "DATA_SOURCE"
+        ]
+      }
+    },
+    "bigquery": {
+      "name": "GoogleSQL (BigQuery)",
+      "status": "current",
+      "parser_dialects": {
+        "sqlfluff": "bigquery",
+        "sqllineage": "bigquery",
+        "flowscope": "bigquery",
+        "sqlglot": "bigquery",
+        "sqlparse": null
+      },
+      "lexical": {
+        "identifier_quotes": [
+          "``"
+        ],
+        "string_quotes": [
+          "''",
+          "\"\"",
+          "'''",
+          "\"\"\""
+        ],
+        "string_escapes": [
+          "\\"
+        ],
+        "string_prefixes": [
+          "r",
+          "b",
+          "rb"
+        ],
+        "comments": [
+          "#",
+          "--",
+          "/* */"
+        ],
+        "variables": [
+          "@@"
+        ],
+        "parameters": [
+          "@name",
+          "?"
+        ],
+        "temp_table_prefixes": [],
+        "terminator": {
+          "char": ";",
+          "required": false
+        },
+        "batch_separator": null,
+        "block_delimiters": [
+          "BEGIN/END",
+          "IF/END IF",
+          "WHILE/END WHILE",
+          "LOOP/END LOOP",
+          "REPEAT/END REPEAT"
+        ],
+        "identifier_case": "sensitive",
+        "extra_keywords": [
+          "DECLARE",
+          "EXECUTE",
+          "IMMEDIATE",
+          "UNNEST",
+          "STRUCT",
+          "QUALIFY",
+          "SAFE_CAST",
+          "TABLESAMPLE",
+          "MERGE",
+          "PIVOT",
+          "UNPIVOT",
+          "WINDOW",
+          "ITERATE",
+          "LEAVE",
+          "BREAK",
+          "RAISE"
+        ]
+      }
+    },
+    "databricks": {
+      "name": "Databricks SQL (Spark SQL on Delta Lake)",
+      "status": "current",
+      "parser_dialects": {
+        "sqlfluff": "databricks",
+        "sqllineage": "databricks",
+        "flowscope": "databricks",
+        "sqlglot": "databricks",
+        "sqlparse": null
+      },
+      "lexical": {
+        "identifier_quotes": [
+          "``"
+        ],
+        "string_quotes": [
+          "''",
+          "\"\""
+        ],
+        "string_escapes": [
+          "\\"
+        ],
+        "string_prefixes": [
+          "R",
+          "X",
+          "U&"
+        ],
+        "comments": [
+          "--",
+          "/* */"
+        ],
+        "variables": [],
+        "parameters": [
+          ":name",
+          "?"
+        ],
+        "temp_table_prefixes": [],
+        "terminator": {
+          "char": ";",
+          "required": false
+        },
+        "batch_separator": null,
+        "block_delimiters": [
+          "BEGIN/END"
+        ],
+        "identifier_case": "insensitive",
+        "extra_keywords": [
+          "MERGE",
+          "OPTIMIZE",
+          "ZORDER",
+          "VACUUM",
+          "VERSION",
+          "OVERWRITE",
+          "RESTORE",
+          "SHALLOW",
+          "CLONE",
+          "LATERAL",
+          "EXPLODE",
+          "QUALIFY",
+          "PIVOT",
+          "UNPIVOT",
+          "STREAMING",
+          "GENERATED",
+          "DECLARE",
+          "VARIABLE",
+          "TBLPROPERTIES"
+        ]
+      }
+    },
+    "fabric-warehouse": {
+      "name": "Microsoft Fabric Warehouse and SQL analytics endpoint",
+      "extends": "tsql",
+      "status": "current",
+      "parser_dialects": {
+        "sqlfluff": "tsql",
+        "sqllineage": "tsql",
+        "flowscope": "mssql",
+        "sqlglot": "fabric",
+        "sqlparse": null
+      },
+      "lexical": {
+        "identifier_quotes": [
+          "[]",
+          "\"\""
+        ],
+        "string_quotes": [
+          "''"
+        ],
+        "string_escapes": [
+          "''"
+        ],
+        "string_prefixes": [
+          "N"
+        ],
+        "comments": [
+          "--",
+          "/* */"
+        ],
+        "variables": [
+          "@",
+          "@@"
+        ],
+        "parameters": [
+          "@name"
+        ],
+        "temp_table_prefixes": [
+          "#",
+          "##"
+        ],
+        "terminator": {
+          "char": ";",
+          "required": false
+        },
+        "batch_separator": "GO",
+        "block_delimiters": [
+          "BEGIN/END",
+          "BEGIN TRY/END TRY",
+          "BEGIN CATCH/END CATCH",
+          "BEGIN TRANSACTION/COMMIT"
+        ],
+        "identifier_case": "insensitive",
+        "extra_keywords": [
+          "APPLY",
+          "OUTPUT",
+          "PIVOT",
+          "UNPIVOT",
+          "TOP",
+          "OPENQUERY",
+          "OPENJSON",
+          "OPENROWSET",
+          "EXEC",
+          "EXECUTE",
+          "RAISERROR",
+          "THROW",
+          "QUALIFY",
+          "MEDIAN",
+          "QUANTILE",
+          "APPROX_MEDIAN",
+          "APPROX_QUANTILE",
+          "IDENTITY"
+        ]
+      }
+    },
+    "oracle": {
+      "name": "Oracle SQL and PL/SQL",
+      "status": "current",
+      "parser_dialects": {
+        "sqlfluff": "oracle",
+        "sqllineage": "oracle",
+        "flowscope": "oracle",
+        "sqlglot": "oracle",
+        "sqlparse": null
+      },
+      "lexical": {
+        "identifier_quotes": [
+          "\"\""
+        ],
+        "string_quotes": [
+          "''",
+          "q'[]'"
+        ],
+        "string_escapes": [
+          "''"
+        ],
+        "string_prefixes": [
+          "N"
+        ],
+        "comments": [
+          "--",
+          "/* */"
+        ],
+        "variables": [
+          "&",
+          "&&"
+        ],
+        "parameters": [
+          ":name",
+          ":1"
+        ],
+        "terminator": {
+          "char": ";",
+          "required": false
+        },
+        "batch_separator": "/",
+        "block_delimiters": [
+          "DECLARE/BEGIN/END",
+          "BEGIN/END",
+          "CREATE PACKAGE/END",
+          "CREATE PACKAGE BODY/END"
+        ],
+        "identifier_case": "upper",
+        "extra_keywords": [
+          "MERGE",
+          "CONNECT",
+          "PRIOR",
+          "START",
+          "ROWNUM",
+          "ROWID",
+          "DUAL",
+          "PIPELINED",
+          "FORALL",
+          "BULK",
+          "COLLECT",
+          "IMMEDIATE",
+          "SYNONYM",
+          "PACKAGE",
+          "DBLINK",
+          "INSERT ALL",
+          "NVL",
+          "DECODE"
+        ]
+      }
+    },
+    "redshift": {
+      "name": "Amazon Redshift SQL",
+      "status": "current",
+      "parser_dialects": {
+        "sqlfluff": "redshift",
+        "sqllineage": "redshift",
+        "flowscope": "redshift",
+        "sqlglot": "redshift",
+        "sqlparse": null
+      },
+      "lexical": {
+        "identifier_quotes": [
+          "\"\""
+        ],
+        "string_quotes": [
+          "''"
+        ],
+        "string_prefixes": [
+          "E"
+        ],
+        "comments": [
+          "--",
+          "/* */"
+        ],
+        "variables": [],
+        "parameters": [],
+        "temp_table_prefixes": [],
+        "terminator": {
+          "char": ";",
+          "required": false
+        },
+        "batch_separator": null,
+        "block_delimiters": [
+          "BEGIN/END",
+          "$$/$$"
+        ],
+        "identifier_case": "lower",
+        "extra_keywords": [
+          "COPY",
+          "UNLOAD",
+          "SUPER",
+          "DISTKEY",
+          "SORTKEY",
+          "DISTSTYLE",
+          "IDENTITY",
+          "ENCODE",
+          "VARBYTE",
+          "LISTAGG",
+          "QUALIFY",
+          "MERGE",
+          "CREDENTIALS",
+          "IAM_ROLE",
+          "MATERIALIZED",
+          "REFRESH",
+          "CALL",
+          "PROCEDURE",
+          "SPECTRUM",
+          "DELIMITER"
+        ]
+      }
+    },
+    "snowflake": {
+      "name": "Snowflake SQL",
+      "status": "current",
+      "parser_dialects": {
+        "sqlfluff": "snowflake",
+        "sqllineage": "snowflake",
+        "flowscope": "snowflake",
+        "sqlglot": "snowflake",
+        "sqlparse": null
+      },
+      "lexical": {
+        "identifier_quotes": [
+          "\"\""
+        ],
+        "string_quotes": [
+          "''",
+          "$$"
+        ],
+        "string_escapes": [
+          "''",
+          "\\"
+        ],
+        "string_prefixes": [],
+        "comments": [
+          "--",
+          "//",
+          "/* */"
+        ],
+        "variables": [
+          "$"
+        ],
+        "parameters": [
+          ":name",
+          "?"
+        ],
+        "temp_table_prefixes": [],
+        "terminator": {
+          "char": ";",
+          "required": false
+        },
+        "batch_separator": null,
+        "block_delimiters": [
+          "BEGIN/END",
+          "$$/$$"
+        ],
+        "identifier_case": "upper",
+        "extra_keywords": [
+          "QUALIFY",
+          "FLATTEN",
+          "LATERAL",
+          "VARIANT",
+          "STAGE",
+          "COPY",
+          "RESULTSET",
+          "IMMEDIATE",
+          "ILIKE",
+          "CLONE",
+          "UNDROP",
+          "TRANSIENT",
+          "PUT",
+          "GET",
+          "REMOVE",
+          "PIVOT",
+          "UNPIVOT"
+        ]
+      }
+    },
+    "synapse-dedicated": {
+      "name": "Azure Synapse dedicated SQL pool",
+      "extends": "tsql",
+      "status": "current",
+      "parser_dialects": {
+        "sqlfluff": "tsql",
+        "sqllineage": "tsql",
+        "flowscope": "mssql",
+        "sqlglot": "tsql",
+        "sqlparse": null
+      },
+      "lexical": {
+        "identifier_quotes": [
+          "[]",
+          "\"\""
+        ],
+        "string_quotes": [
+          "''"
+        ],
+        "string_escapes": [
+          "''"
+        ],
+        "string_prefixes": [
+          "N"
+        ],
+        "comments": [
+          "--",
+          "/* */"
+        ],
+        "variables": [
+          "@",
+          "@@"
+        ],
+        "parameters": [
+          "@name"
+        ],
+        "temp_table_prefixes": [
+          "#",
+          "##"
+        ],
+        "terminator": {
+          "char": ";",
+          "required": false
+        },
+        "batch_separator": "GO",
+        "block_delimiters": [
+          "BEGIN/END",
+          "BEGIN TRY/END TRY",
+          "BEGIN CATCH/END CATCH",
+          "BEGIN TRANSACTION/COMMIT"
+        ],
+        "identifier_case": "insensitive",
+        "extra_keywords": [
+          "APPLY",
+          "OUTPUT",
+          "PIVOT",
+          "UNPIVOT",
+          "TOP",
+          "OPENQUERY",
+          "OPENJSON",
+          "OPENROWSET",
+          "EXEC",
+          "EXECUTE",
+          "RAISERROR",
+          "THROW",
+          "DISTRIBUTION",
+          "HASH",
+          "ROUND_ROBIN",
+          "REPLICATE",
+          "CLUSTERED",
+          "COLUMNSTORE",
+          "HEAP",
+          "RESULT_SET_CACHING",
+          "LABEL",
+          "COPY",
+          "CREDENTIAL",
+          "EXTERNAL"
+        ]
+      }
+    },
+    "synapse-serverless": {
+      "name": "Azure Synapse serverless SQL pool",
+      "extends": "tsql",
+      "status": "current",
+      "parser_dialects": {
+        "sqlfluff": "tsql",
+        "sqllineage": "tsql",
+        "flowscope": "mssql",
+        "sqlglot": "tsql",
+        "sqlparse": null
+      },
+      "lexical": {
+        "identifier_quotes": [
+          "[]",
+          "\"\""
+        ],
+        "string_quotes": [
+          "''"
+        ],
+        "string_escapes": [
+          "''"
+        ],
+        "string_prefixes": [
+          "N"
+        ],
+        "comments": [
+          "--",
+          "/* */"
+        ],
+        "variables": [
+          "@",
+          "@@"
+        ],
+        "parameters": [
+          "@name"
+        ],
+        "temp_table_prefixes": [
+          "#",
+          "##"
+        ],
+        "terminator": {
+          "char": ";",
+          "required": false
+        },
+        "batch_separator": "GO",
+        "block_delimiters": [
+          "BEGIN/END",
+          "BEGIN TRY/END TRY",
+          "BEGIN CATCH/END CATCH",
+          "BEGIN TRANSACTION/COMMIT"
+        ],
+        "identifier_case": "insensitive",
+        "extra_keywords": [
+          "APPLY",
+          "OUTPUT",
+          "PIVOT",
+          "UNPIVOT",
+          "TOP",
+          "OPENQUERY",
+          "OPENJSON",
+          "OPENROWSET",
+          "EXEC",
+          "EXECUTE",
+          "RAISERROR",
+          "THROW",
+          "FILEPATH",
+          "FILENAME",
+          "PARSER_VERSION",
+          "HEADER_ROW",
+          "FIELDTERMINATOR",
+          "ROWTERMINATOR",
+          "FIELDQUOTE",
+          "ESCAPE_CHAR",
+          "EXTERNAL",
+          "CREDENTIAL",
+          "DATA_SOURCE",
+          "FILE_FORMAT",
+          "FORMAT",
+          "MAXERRORS"
+        ]
+      }
+    },
+    "teradata": {
+      "name": "Teradata SQL",
+      "status": "current",
+      "parser_dialects": {
+        "sqlfluff": "teradata",
+        "sqllineage": "teradata",
+        "flowscope": null,
+        "sqlglot": "teradata",
+        "sqlparse": null
+      },
+      "lexical": {
+        "identifier_quotes": [
+          "\"\""
+        ],
+        "string_quotes": [
+          "''"
+        ],
+        "string_escapes": [
+          "''"
+        ],
+        "comments": [
+          "--",
+          "/* */"
+        ],
+        "parameters": [
+          "?"
+        ],
+        "terminator": {
+          "char": ";",
+          "required": false
+        },
+        "batch_separator": null,
+        "block_delimiters": [
+          "BEGIN/END"
+        ],
+        "identifier_case": "insensitive",
+        "extra_keywords": [
+          "SEL",
+          "INS",
+          "UPD",
+          "DEL",
+          "QUALIFY",
+          "VOLATILE",
+          "MULTISET",
+          "FALLBACK",
+          "LOCKING",
+          "COLLECT",
+          "STATISTICS",
+          "SAMPLE",
+          "MERGE",
+          "FASTLOAD",
+          "MLOAD",
+          "CASESPECIFIC",
+          "NOT CASESPECIFIC"
+        ]
+      }
+    },
+    "teradata-bteq": {
+      "name": "Teradata BTEQ scripts",
+      "extends": "teradata",
+      "status": "current",
+      "parser_dialects": {
+        "sqlfluff": null,
+        "sqllineage": null,
+        "flowscope": null,
+        "sqlglot": null,
+        "sqlparse": null
+      },
+      "lexical": {
+        "identifier_quotes": [
+          "\"\""
+        ],
+        "string_quotes": [
+          "''"
+        ],
+        "string_escapes": [
+          "''"
+        ],
+        "comments": [
+          "--",
+          "/* */"
+        ],
+        "parameters": [
+          "?"
+        ],
+        "terminator": {
+          "char": ";",
+          "required": true
+        },
+        "batch_separator": null,
+        "block_delimiters": [
+          "BEGIN/END"
+        ],
+        "identifier_case": "insensitive",
+        "extra_keywords": [
+          "SEL",
+          "INS",
+          "UPD",
+          "DEL",
+          "QUALIFY",
+          "VOLATILE",
+          "MULTISET",
+          "FALLBACK",
+          "LOCKING",
+          "COLLECT",
+          "STATISTICS",
+          "SAMPLE",
+          "MERGE",
+          "FASTLOAD",
+          "MLOAD",
+          "CASESPECIFIC",
+          "NOT CASESPECIFIC",
+          ".LOGON",
+          ".LOGOFF",
+          ".QUIT",
+          ".EXPORT",
+          ".IMPORT",
+          ".IF",
+          ".GOTO",
+          ".LABEL",
+          ".EXIT",
+          ".REPEAT",
+          ".REMARK",
+          ".RUN",
+          ".SET"
+        ]
+      }
+    },
+    "tsql": {
+      "name": "Transact-SQL (Microsoft SQL Server)",
+      "status": "current",
+      "parser_dialects": {
+        "sqlfluff": "tsql",
+        "sqllineage": "tsql",
+        "flowscope": "mssql",
+        "sqlglot": "tsql",
+        "sqlparse": null
+      },
+      "lexical": {
+        "identifier_quotes": [
+          "[]",
+          "\"\""
+        ],
+        "string_quotes": [
+          "''"
+        ],
+        "string_escapes": [
+          "''"
+        ],
+        "string_prefixes": [
+          "N"
+        ],
+        "comments": [
+          "--",
+          "/* */"
+        ],
+        "variables": [
+          "@",
+          "@@"
+        ],
+        "parameters": [
+          "@name"
+        ],
+        "temp_table_prefixes": [
+          "#",
+          "##"
+        ],
+        "terminator": {
+          "char": ";",
+          "required": false
+        },
+        "batch_separator": "GO",
+        "block_delimiters": [
+          "BEGIN/END",
+          "BEGIN TRY/END TRY",
+          "BEGIN CATCH/END CATCH",
+          "BEGIN TRANSACTION/COMMIT"
+        ],
+        "identifier_case": "insensitive",
+        "extra_keywords": [
+          "APPLY",
+          "OUTPUT",
+          "PIVOT",
+          "UNPIVOT",
+          "TOP",
+          "OPENQUERY",
+          "OPENJSON",
+          "OPENROWSET",
+          "EXEC",
+          "EXECUTE",
+          "RAISERROR",
+          "THROW"
+        ]
+      }
+    }
+  },
+  "statement_types": {
+    "select": {
+      "category": "query",
+      "maps": {
+        "sqlparse": "SELECT"
+      }
+    },
+    "insert": {
+      "category": "dml",
+      "maps": {
+        "sqlparse": "INSERT"
+      }
+    },
+    "update": {
+      "category": "dml",
+      "maps": {
+        "sqlparse": "UPDATE"
+      }
+    },
+    "delete": {
+      "category": "dml",
+      "maps": {
+        "sqlparse": "DELETE"
+      }
+    },
+    "merge": {
+      "category": "dml",
+      "maps": {
+        "sqlparse": "MERGE"
+      }
+    },
+    "select_into": {
+      "category": "dml",
+      "maps": {
+        "sqlparse": "SELECT"
+      }
+    },
+    "copy_into": {
+      "category": "dml",
+      "maps": {
+        "sqlparse": "UNKNOWN"
+      }
+    },
+    "create_table": {
+      "category": "ddl",
+      "maps": {
+        "sqlparse": "CREATE"
+      }
+    },
+    "create_table_as_select": {
+      "category": "ddl",
+      "maps": {
+        "sqlparse": "CREATE"
+      }
+    },
+    "create_external_table": {
+      "category": "ddl",
+      "maps": {
+        "sqlparse": "CREATE"
+      }
+    },
+    "create_external_table_as_select": {
+      "category": "ddl",
+      "maps": {
+        "sqlparse": "CREATE"
+      }
+    },
+    "create_view": {
+      "category": "ddl",
+      "maps": {
+        "sqlparse": "CREATE"
+      }
+    },
+    "create_materialized_view": {
+      "category": "ddl",
+      "maps": {
+        "sqlparse": "CREATE"
+      }
+    },
+    "create_procedure": {
+      "category": "ddl",
+      "maps": {
+        "sqlparse": "CREATE"
+      }
+    },
+    "create_function": {
+      "category": "ddl",
+      "maps": {
+        "sqlparse": "CREATE"
+      }
+    },
+    "create_schema": {
+      "category": "ddl",
+      "maps": {
+        "sqlparse": "CREATE"
+      }
+    },
+    "create_stage": {
+      "category": "ddl",
+      "maps": {
+        "sqlparse": "CREATE"
+      }
+    },
+    "create_external_data_source": {
+      "category": "ddl",
+      "maps": {
+        "sqlparse": "CREATE"
+      }
+    },
+    "create_file_format": {
+      "category": "ddl",
+      "maps": {
+        "sqlparse": "CREATE"
+      }
+    },
+    "alter_table": {
+      "category": "ddl",
+      "maps": {
+        "sqlparse": "ALTER"
+      }
+    },
+    "rename_table": {
+      "category": "ddl",
+      "maps": {
+        "sqlparse": "ALTER"
+      }
+    },
+    "drop_table": {
+      "category": "ddl",
+      "maps": {
+        "sqlparse": "DROP"
+      }
+    },
+    "drop_view": {
+      "category": "ddl",
+      "maps": {
+        "sqlparse": "DROP"
+      }
+    },
+    "truncate_table": {
+      "category": "ddl",
+      "maps": {
+        "sqlparse": "TRUNCATE"
+      }
+    },
+    "declare": {
+      "category": "control",
+      "maps": {
+        "sqlparse": "UNKNOWN"
+      }
+    },
+    "set_variable": {
+      "category": "control",
+      "maps": {
+        "sqlparse": "UNKNOWN"
+      }
+    },
+    "if": {
+      "category": "control",
+      "maps": {
+        "sqlparse": "UNKNOWN"
+      }
+    },
+    "execute": {
+      "category": "control",
+      "maps": {
+        "sqlparse": "UNKNOWN"
+      }
+    },
+    "execute_dynamic": {
+      "category": "control",
+      "maps": {
+        "sqlparse": "UNKNOWN"
+      }
+    },
+    "use": {
+      "category": "utility",
+      "maps": {
+        "sqlparse": "UNKNOWN"
+      }
+    },
+    "set_option": {
+      "category": "utility",
+      "maps": {
+        "sqlparse": "UNKNOWN"
+      }
+    },
+    "transaction": {
+      "category": "utility",
+      "maps": {
+        "sqlparse": "UNKNOWN"
+      }
+    },
+    "anonymous_block": {
+      "category": "procedural",
+      "maps": {
+        "sqlparse": "UNKNOWN"
+      }
+    },
+    "script_command": {
+      "category": "utility",
+      "maps": {
+        "sqlparse": "UNKNOWN"
+      }
+    },
+    "unload": {
+      "category": "dml",
+      "maps": {
+        "sqlparse": "UNKNOWN"
+      }
+    }
+  }
+}

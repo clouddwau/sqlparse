@@ -17,6 +17,36 @@ In most cases there's no need to set the `encoding` parameter. If
 is encoded either in utf-8 or latin-1.
 
 
+.. _dialects:
+
+Dialects
+--------
+
+``split``, ``parse``, ``parsestream``, ``format`` and
+:func:`sqlparser.lexer.tokenize` take an optional ``dialect`` argument. It
+changes how the lexer reads quotes, escapes, comments and variables:
+
+.. code-block:: python
+
+   >>> sqlparser.split("SELECT 'C:\\';\nSELECT 1;", dialect="tsql")
+   ["SELECT 'C:\\';", 'SELECT 1;']
+
+Without ``dialect`` the backslash would escape the closing quote and the two
+statements would run together, as in sqlparse 0.6.1.
+
+A dialect is an `ETLAtlas <https://github.com/clouddwau/ETLAtlas>`_ dialect
+id. :func:`sqlparser.dialects.available` lists them: ``azure-sql``,
+``bigquery``, ``databricks``, ``fabric-warehouse``, ``oracle``, ``redshift``,
+``snowflake``, ``synapse-dedicated``, ``synapse-serverless``, ``teradata``,
+``teradata-bteq`` and ``tsql``. A few aliases also work (``mssql``,
+``spark``, ...). You can also pass a profile dict in the same shape, with a
+``lexical`` key.
+
+The settings come from ETLAtlas dialect profiles bundled with the package.
+Anything a profile does not record keeps the default behaviour.
+``dialect=None`` (the default) behaves like sqlparse 0.6.1.
+
+
 .. _formatting:
 
 Formatting of SQL Statements

@@ -1,0 +1,300 @@
+#
+# Copyright (C) 2026 the sqlparser (clouddwau) contributors
+#
+# This module is part of sqlparser, a fork of python-sqlparse, and is
+# released under the BSD License: https://opensource.org/licenses/BSD-3-Clause
+
+"""Per-dialect lexer settings.
+
+The settings come from ETLAtlas dialect profiles
+(https://github.com/clouddwau/ETLAtlas), exported with
+``etlatlas export --target profiles`` and copied to ``etlatlas-profiles.json``
+in this package. Do not edit that file by hand.
+
+A dialect is named by its ETLAtlas id (``tsql``, ``bigquery``, ...), or given
+as a profile dict with a ``lexical`` key, in the same shape as an entry of the
+profiles file.
+"""
+
+import json
+import re
+from functools import lru_cache
+from importlib import resources
+
+from sqlparser import keywords, tokens
+
+PROFILES_FILE = 'etlatlas-profiles.json'
+
+#: Other common names for the ETLAtlas dialect ids.
+ALIASES = {
+    'mssql': 'tsql',
+    'sqlserver': 'tsql',
+    'azuresql': 'azure-sql',
+    'fabric': 'fabric-warehouse',
+    'synapse': 'synapse-dedicated',
+    'spark': 'databricks',
+    'sparksql': 'databricks',
+    'bteq': 'teradata-bteq',
+}
+
+
+@lru_cache(maxsize=1)
+def _profiles():
+    path = resources.files(__name__).joinpath(PROFILES_FILE)
+    with path.open(encoding='utf-8') as f:
+        return json.load(f)
+
+
+def profiles_version():
+    """Version of the ETLAtlas profiles bundled with this package."""
+    return _profiles()['version']
+
+
+def available():
+    """Sorted list of the dialect ids this package knows."""
+    return sorted(_profiles()['dialects'])
+
+
+def get(dialect):
+    """Return the profile dict for `dialect`, an id, an alias or a dict.
+
+    Raises ValueError for an unknown name.
+    """
+    if isinstance(dialect, dict):
+        if not isinstance(dialect.get('lexical'), dict):
+            raise ValueError("a dialect dict needs a 'lexical' dict")
+        return dialect
+    if not isinstance(dialect, str):
+        raise TypeError(
+            f'dialect must be a str or dict, got {type(dialect).__name__}')
+    name = dialect.strip().lower()
+    name = ALIASES.get(name, name)
+    try:
+        return _profiles()['dialects'][name]
+    except KeyError:
+        raise ValueError(
+            f'unknown dialect {dialect!r}; known: {", ".join(available())}')
+
+
+def cache_key(dialect):
+    """A hashable key that identifies the lexer settings of `dialect`."""
+    prof = get(dialect)
+    return json.dumps(prof['lexical'], sort_keys=True)
+
+
+# --- lexer rules -------------------------------------------------------------
+
+class StatefulRule:
+    """A lexer rule that keeps state for the length of one ``get_tokens``
+    call. ``fresh()`` returns a ``match(text, pos)`` callable that behaves
+    like a compiled regex's ``match`` method.
+    """
+
+    def fresh(self):
+        raise NotImplementedError
+
+
+class QuotedString(StatefulRule):
+    """A quoted literal with a dialect's escape rules.
+
+    `doubled` allows a doubled quote inside (``'it''s'``), `backslash` allows a
+    backslash to escape the next character (``'it\\'s'``). The pattern is
+    unambiguous, so a match never backtracks more than linearly.
+
+    Once a literal fails to close, no later literal in the same text can close
+    either: every later quote is escaped in the failed scan, and a scan
+    starting there lines up with it again one character later. So after the
+    first failure the rule stops scanning, which keeps input with thousands of
+    unclosed quotes linear instead of quadratic.
+    """
+
+    def __init__(self, quote, ttype, doubled=False, backslash=False,
+                 prefixes=(), triple=False):
+        self.quote = quote * 3 if triple else quote
+        self.ttype = ttype
+        q = re.escape(quote)
+        if triple:
+            # '''...''' ends at the first unescaped triple quote.
+            body = ('(?:[^\\\\]|\\\\[\\s\\S])*?' if backslash
+                    else '[\\s\\S]*?')
+            core = f'{q}{{3}}{body}{q}{{3}}'
+        else:
+            alts = []
+            if doubled:
+                alts.append(q + q)
+            if backslash:
+                alts.append('\\\\[\\s\\S]')
+            alts.append('[^' + q + ('\\\\' if backslash else '') + ']')
+            core = f'{q}(?:{"|".join(alts)})*{q}'
+        prefix = ''
+        if prefixes:
+            choice = '|'.join(re.escape(p) for p in
+                              sorted(prefixes, key=len, reverse=True))
+            prefix = f'(?:(?<![\\w$])(?i:{choice}))?'
+        self.pattern = prefix + core
+        self._rx = re.compile(self.pattern)
+
+    def fresh(self):
+        rx_match = self._rx.match
+        opener = self.quote
+        dead = False
+
+        def match(text, pos):
+            nonlocal dead
+            if dead:
+                return None
+            m = rx_match(text, pos)
+            if m is None and text.startswith(opener, pos):
+                dead = True
+            return m
+        return match
+
+
+# Oracle alternative quoting: q'[...]', q'{...}', q'(...)', q'<...>' or q'!...!'
+_QQUOTE_START = re.compile(r"(?<![\w$])[Nn]?[Qq]'(.)", re.DOTALL)
+_QQUOTE_CLOSE = {'[': ']', '{': '}', '(': ')', '<': '>'}
+
+
+class QQuote(StatefulRule):
+    """Oracle ``q'<delim>...<delim>'`` literals.
+
+    A failed scan for one delimiter means no later literal with that
+    delimiter can close either, so it is remembered per delimiter.
+    """
+
+    ttype = tokens.String.Single
+
+    def __init__(self):
+        self._rx = {}
+
+    def _close_rx(self, delim):
+        rx = self._rx.get(delim)
+        if rx is None:
+            close = re.escape(_QQUOTE_CLOSE.get(delim, delim))
+            rx = self._rx[delim] = re.compile(
+                r"(?<![\w$])[Nn]?[Qq]'" + re.escape(delim)
+                + r'[\s\S]*?' + close + "'")
+        return rx
+
+    def fresh(self):
+        dead = set()
+
+        def match(text, pos):
+            start = _QQUOTE_START.match(text, pos)
+            if start is None:
+                return None
+            delim = start.group(1)
+            if delim in dead or delim.isspace():
+                return None
+            m = self._close_rx(delim).match(text, pos)
+            if m is None:
+                dead.add(delim)
+            return m
+        return match
+
+
+_LINE_END = r'.*?(\r\n|\r|\n|$)'
+_DEFAULT_SINGLE = r"'(''|\\'|[^'])*'"
+_DEFAULT_DOUBLE = (r'"(""|\\"|[^"])*"', r'(""|".*?[^\\]")')
+_DEFAULT_HINT = r'(--|# )\+' + _LINE_END
+_DEFAULT_COMMENT = r'(--|# )' + _LINE_END
+_DEFAULT_BRACKETS = r'(?<![\w\])])(\[[^\]\[]+\])'
+_DEFAULT_TSQL_VARS = r'(@|##|#)[A-ZÀ-Ü]\w+'
+
+
+def sql_regex(dialect):
+    """Return the lexer rules for `dialect`: the default ``SQL_REGEX`` with
+    the quoting, escape and comment rules the profile records.
+
+    Anything the profile leaves out keeps the default rule.
+    """
+    lex = get(dialect)['lexical']
+    string_quotes = lex.get('string_quotes')
+    escapes = lex.get('string_escapes')
+    ident_quotes = lex.get('identifier_quotes')
+    comments = lex.get('comments')
+    variables = lex.get('variables') or []
+    prefixes = tuple(p for p in lex.get('string_prefixes') or ()
+                     if re.fullmatch(r'[A-Za-z&]+', p))
+
+    def esc(quote_escapes):
+        return {'doubled': "''" in quote_escapes,
+                'backslash': '\\' in quote_escapes}
+
+    string_rules = []
+    if string_quotes is not None:
+        quotes = set(string_quotes)
+        e = esc(escapes or [])
+        if "'''" in quotes:
+            string_rules.append(QuotedString(
+                "'", tokens.String.Single, prefixes=prefixes, triple=True,
+                backslash=e['backslash']))
+        if '"""' in quotes:
+            string_rules.append(QuotedString(
+                '"', tokens.String.Single, prefixes=prefixes, triple=True,
+                backslash=e['backslash']))
+        if any(q.lower().startswith("q'") for q in quotes):
+            string_rules.append(QQuote())
+        if escapes is not None:
+            # Without recorded escapes the default single-quote rule stays.
+            string_rules.append(QuotedString(
+                "'", tokens.String.Single, prefixes=prefixes, **e))
+        if '""' in quotes and escapes is not None:
+            # Double quotes delimit strings (BigQuery, Databricks).
+            string_rules.append(QuotedString(
+                '"', tokens.String.Single, prefixes=prefixes, **e))
+        elif ident_quotes is not None and '""' in ident_quotes:
+            # Double quotes delimit identifiers, escaped by doubling.
+            string_rules.append(QuotedString(
+                '"', tokens.String.Symbol, doubled=True))
+
+    def comment_rules():
+        markers = [c for c in comments if c in ('--', '#', '//')]
+        if not markers:
+            return []
+        rules = []
+        if '--' in markers:
+            rules.append((r'--\+' + _LINE_END, tokens.Comment.Single.Hint))
+        alts = '|'.join(re.escape(m) for m in markers)
+        rules.append((f'(?:{alts})' + _LINE_END, tokens.Comment.Single))
+        return rules
+
+    out = []
+    for rx, tt in keywords.SQL_REGEX:
+        if rx == _DEFAULT_HINT and comments is not None:
+            out.extend(comment_rules())
+            continue
+        if rx == _DEFAULT_COMMENT and comments is not None:
+            continue
+        if rx == _DEFAULT_SINGLE and string_rules:
+            out.extend((r, r.ttype) for r in string_rules)
+            if escapes is None:
+                out.append((rx, tt))
+            continue
+        if rx in _DEFAULT_DOUBLE and string_rules and (
+                ('""' in string_quotes and escapes is not None)
+                or (ident_quotes is not None and '""' in ident_quotes)):
+            continue
+        if rx == _DEFAULT_BRACKETS and ident_quotes is not None \
+                and '[]' not in ident_quotes:
+            continue
+        if rx == _DEFAULT_TSQL_VARS:
+            # The default rule needs two characters after the sigil, so
+            # @v and #t lexed as an operator and a name.
+            if '@@' in variables:
+                out.append((r'@@[A-ZÀ-Ü_]\w*', tokens.Name))
+            if '@' in variables:
+                out.append((r'@[A-ZÀ-Ü_]\w*', tokens.Name))
+            if '#' in (lex.get('temp_table_prefixes') or []):
+                out.append((r'##?[A-ZÀ-Ü_]\w*', tokens.Name))
+            if '&' in variables or '&&' in variables:
+                out.append((r'(?<![\w)\]])&&?[A-ZÀ-Ü_]\w*',
+                            tokens.Name.Placeholder))
+        out.append((rx, tt))
+    return out
+
+
+def extra_keywords(dialect):
+    """The profile's extra keywords as a keyword dict (single words only)."""
+    words = get(dialect)['lexical'].get('extra_keywords') or []
+    return {w.upper(): tokens.Keyword for w in words if ' ' not in w}

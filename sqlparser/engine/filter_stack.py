@@ -7,15 +7,24 @@
 
 """filter"""
 
-from sqlparser import lexer
 from sqlparser.engine import grouping
 from sqlparser.engine.statement_splitter import StatementSplitter
 from sqlparser.exceptions import SQLParseError
 from sqlparser.filters import StripTrailingSemicolonFilter
+from sqlparser.lexer import Lexer
 
 
 class FilterStack:
-    def __init__(self, strip_semicolon=False):
+    """Lexes, splits, groups and filters SQL.
+
+    `dialect` picks the lexer (see :meth:`sqlparser.lexer.Lexer.for_dialect`);
+    `lexer` passes one directly. Without either, the default lexer is used.
+    """
+
+    def __init__(self, strip_semicolon=False, dialect=None, lexer=None):
+        if lexer is None:
+            lexer = Lexer.for_dialect(dialect)
+        self.lexer = lexer
         self.preprocess = []
         self.stmtprocess = []
         self.postprocess = []
@@ -28,7 +37,7 @@ class FilterStack:
 
     def run(self, sql, encoding=None):
         try:
-            stream = lexer.tokenize(sql, encoding)
+            stream = self.lexer.get_tokens(sql, encoding)
             # Process token stream
             for filter_ in self.preprocess:
                 stream = filter_.process(stream)

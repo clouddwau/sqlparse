@@ -56,6 +56,13 @@ def create_parser():
         help='format files in-place (overwrite existing files)')
 
     parser.add_argument(
+        '--dialect',
+        metavar='NAME',
+        default=None,
+        help='SQL dialect to lex with, e.g. tsql, bigquery, snowflake, '
+             'oracle (default: none, as sqlparse 0.6.1)')
+
+    parser.add_argument(
         '--version',
         action='version',
         version=sqlparser.__version__)
@@ -226,6 +233,12 @@ def _process_file(filename, args):
 def main(args=None):
     parser = create_parser()
     args = parser.parse_args(args)
+
+    if args.dialect is not None:
+        try:
+            sqlparser.dialects.get(args.dialect)
+        except ValueError as e:
+            return _error(str(e))
 
     # Validate argument combinations
     if len(args.filename) > 1:

@@ -12,6 +12,22 @@ Notable Changes
 * New SECURITY.md for the fork; vulnerabilities are reported through GitHub
   private reporting on clouddwau/sqlparse.
 
+Enhancements
+
+* New ``dialect`` argument for ``split``, ``parse``, ``parsestream``,
+  ``format`` and ``lexer.tokenize``, and ``--dialect`` for the command line
+  tool. Dialects are ETLAtlas ids (``tsql``, ``bigquery``, ``snowflake``,
+  ``oracle``, ...) or profile dicts. A dialect sets how the lexer reads:
+  string escapes (doubled quotes and/or backslashes), double-quoted strings
+  versus identifiers, triple-quoted and prefixed strings (``N'..'``,
+  ``r'..'``), Oracle ``q'[..]'`` literals, ``#`` and ``//`` comments,
+  ``[..]`` identifiers, ``@v``, ``@@v``, ``#t`` and ``&v`` names, and extra
+  keywords. ``dialect=None`` keeps the sqlparse 0.6.1 behaviour (#806, #814).
+* ``Lexer.for_dialect()`` returns a cached lexer per dialect, so different
+  dialects can be parsed in the same process and from several threads.
+  ``FilterStack`` takes ``dialect=`` or ``lexer=``.
+* Dialect lexers read unclosed quoted strings in linear time.
+
 
 Release 0.6.1 (Nov 01, 2026)
 ----------------------------

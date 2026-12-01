@@ -25,6 +25,8 @@ class Lexer:
 
     _default_instance = None
     _lock = Lock()
+    _dialect_instances = {}
+    _dialect_lock = Lock()
 
     # Development notes:
     # - This class is prepared to be able to support additional SQL dialects
@@ -54,6 +56,38 @@ class Lexer:
                 cls._default_instance.default_initialization()
         return cls._default_instance
 
+    @classmethod
+    def for_dialect(cls, dialect=None):
+        """Return the lexer for `dialect`.
+
+        `dialect` is an ETLAtlas dialect id such as ``'tsql'`` or
+        ``'bigquery'`` (see :func:`sqlparser.dialects.available`), or a
+        profile dict with a ``lexical`` key. ``None`` returns the default
+        lexer, which behaves like sqlparse 0.6.1.
+
+        Dialect lexers are built once and cached. Unlike the default
+        instance they are not meant to be changed with :meth:`add_keywords`.
+        """
+        if dialect is None:
+            return cls.get_default_instance()
+        from sqlparser import dialects
+        key = dialects.cache_key(dialect)
+        lexer = cls._dialect_instances.get(key)
+        if lexer is None:
+            lexer = cls()
+            lexer.dialect_initialization(dialect)
+            with cls._dialect_lock:
+                lexer = cls._dialect_instances.setdefault(key, lexer)
+        return lexer
+
+    def dialect_initialization(self, dialect):
+        """Initialize the lexer for `dialect` (see :meth:`for_dialect`)."""
+        from sqlparser import dialects
+        self.default_initialization()
+        self.set_SQL_REGEX(dialects.sql_regex(dialect))
+        self.add_keywords(dialects.extra_keywords(dialect))
+        self.dialect = dialects.get(dialect)
+
     def default_initialization(self):
         """Initialize the lexer with default dictionaries.
         Useful if you need to revert custom syntax settings."""
@@ -76,14 +110,18 @@ class Lexer:
         to make the lexer functional again."""
         self._SQL_REGEX = []
         self._keywords = []
+        self._stateful = False
+        self.dialect = None
 
     def set_SQL_REGEX(self, SQL_REGEX):
         """Set the list of regex that will parse the SQL."""
         FLAGS = re.IGNORECASE | re.UNICODE
         self._SQL_REGEX = [
-            (re.compile(rx, FLAGS).match, tt)
+            (re.compile(rx, FLAGS).match if isinstance(rx, str) else rx, tt)
             for rx, tt in SQL_REGEX
         ]
+        # Rules with per-call state (sqlparser.dialects.StatefulRule).
+        self._stateful = any(hasattr(rx, 'fresh') for rx, _ in SQL_REGEX)
 
     def add_keywords(self, keywords):
         """Add keyword dictionaries. Keywords are looked up in the same order
@@ -135,6 +173,11 @@ class Lexer:
         delimited_spans = keywords.find_delimited_spans(text)
         span_openers = delimited_spans.openers
 
+        rules = self._SQL_REGEX
+        if self._stateful:
+            rules = [(rx.fresh() if hasattr(rx, 'fresh') else rx, tt)
+                     for rx, tt in rules]
+
         iterable = enumerate(text)
         for pos, char in iterable:
             # Only positions the lexer actually reaches may open a
@@ -149,7 +192,7 @@ class Lexer:
                     consume(iterable, end - pos - 1)
                     continue
 
-            for rexmatch, action in self._SQL_REGEX:
+            for rexmatch, action in rules:
                 m = rexmatch(text, pos)
 
                 if not m:
@@ -165,10 +208,10 @@ class Lexer:
                 yield tokens.Error, char
 
 
-def tokenize(sql, encoding=None):
+def tokenize(sql, encoding=None, dialect=None):
     """Tokenize sql.
 
-    Tokenize *sql* using the :class:`Lexer` and return a 2-tuple stream
-    of ``(token type, value)`` items.
+    Tokenize *sql* using the :class:`Lexer` for *dialect* and return a
+    2-tuple stream of ``(token type, value)`` items.
     """
-    return Lexer.get_default_instance().get_tokens(sql, encoding)
+    return Lexer.for_dialect(dialect).get_tokens(sql, encoding)
