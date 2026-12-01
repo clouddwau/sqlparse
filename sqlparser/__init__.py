@@ -12,6 +12,8 @@ from collections.abc import Generator
 from typing import IO, Any
 
 from sqlparser import cli, dialects, engine, filters, formatter, sql, tokens
+from sqlparser.engine import grouping
+from sqlparser.engine.grouping import DEFAULT
 
 __version__ = "0.7.0.dev0"
 __all__ = ["cli", "dialects", "engine", "filters", "formatter", "sql", "tokens"]
@@ -20,7 +22,8 @@ Dialect = str | dict | None
 
 
 def parse(
-    sql: str, encoding: str | None = None, dialect: Dialect = None
+    sql: str, encoding: str | None = None, dialect: Dialect = None, *,
+    max_grouping_depth: Any = DEFAULT, max_grouping_tokens: Any = DEFAULT
 ) -> tuple[sql.Statement, ...]:
     """Parse sql and return a list of statements.
 
@@ -28,28 +31,46 @@ def parse(
     :param encoding: The encoding of the statement (optional).
     :param dialect: An ETLAtlas dialect id such as ``"tsql"``, or a profile
         dict (optional). See :func:`sqlparser.dialects.available`.
+    :param max_grouping_depth: How deeply groups may nest (default:
+        ``grouping.PARSE_MAX_GROUPING_DEPTH``, 250). None for no limit.
+    :param max_grouping_tokens: How many tokens one group may hold (default:
+        ``grouping.PARSE_MAX_GROUPING_TOKENS``, 500,000). None for no limit.
     :returns: A tuple of :class:`~sqlparser.sql.Statement` instances.
+    :raises SQLParseError: if a limit is exceeded.
     """
-    return tuple(parsestream(sql, encoding, dialect))
+    return tuple(parsestream(sql, encoding, dialect,
+                             max_grouping_depth=max_grouping_depth,
+                             max_grouping_tokens=max_grouping_tokens))
 
 
 def parsestream(
-    stream: str | IO[str], encoding: str | None = None, dialect: Dialect = None
+    stream: str | IO[str], encoding: str | None = None,
+    dialect: Dialect = None, *,
+    max_grouping_depth: Any = DEFAULT, max_grouping_tokens: Any = DEFAULT
 ) -> Generator[sql.Statement, None, None]:
     """Parses sql statements from file-like object.
 
     :param stream: A file-like object.
     :param encoding: The encoding of the stream contents (optional).
     :param dialect: The SQL dialect (optional), as for :func:`parse`.
+    :param max_grouping_depth: As for :func:`parse`.
+    :param max_grouping_tokens: As for :func:`parse`.
     :returns: A generator of :class:`~sqlparser.sql.Statement` instances.
     """
-    stack = engine.FilterStack(dialect=dialect)
+    if max_grouping_depth is DEFAULT:
+        max_grouping_depth = grouping.PARSE_MAX_GROUPING_DEPTH
+    if max_grouping_tokens is DEFAULT:
+        max_grouping_tokens = grouping.PARSE_MAX_GROUPING_TOKENS
+    stack = engine.FilterStack(dialect=dialect,
+                               max_grouping_depth=max_grouping_depth,
+                               max_grouping_tokens=max_grouping_tokens)
     stack.enable_grouping()
     return stack.run(stream, encoding)
 
 
 def format(
-    sql: str, encoding: str | None = None, dialect: Dialect = None,
+    sql: str, encoding: str | None = None, dialect: Dialect = None, *,
+    max_grouping_depth: Any = DEFAULT, max_grouping_tokens: Any = DEFAULT,
     **options: Any
 ) -> str:
     """Format *sql* according to *options*.
@@ -60,9 +81,17 @@ def format(
     keyword "encoding" which determines the encoding of the statement, and
     "dialect", as for :func:`parse`.
 
+    The grouping limits default to sqlparse 0.6.1's
+    ``grouping.MAX_GROUPING_DEPTH`` (100) and
+    ``grouping.MAX_GROUPING_TOKENS`` (10,000), lower than :func:`parse`'s:
+    with ``reindent``, the output can grow with the square of a list's
+    length. Pass *max_grouping_depth* / *max_grouping_tokens* to change them.
+
     :returns: The formatted SQL statement as string.
     """
-    stack = engine.FilterStack(dialect=dialect)
+    stack = engine.FilterStack(dialect=dialect,
+                               max_grouping_depth=max_grouping_depth,
+                               max_grouping_tokens=max_grouping_tokens)
     options = formatter.validate_options(options)
     stack = formatter.build_filter_stack(stack, options)
     stack.postprocess.append(filters.SerializerUnicode())

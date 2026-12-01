@@ -124,17 +124,35 @@ of service (DoS) attacks:
 
 **Grouping Limits**
   The parser includes configurable limits to prevent excessive resource
-  consumption when processing very large or deeply nested SQL structures:
+  consumption when processing very large or deeply nested SQL structures.
+  Exceeding one raises :exc:`~sqlparser.exceptions.SQLParseError`.
 
-  - ``MAX_GROUPING_DEPTH`` (default: 100) - Limits recursion depth during token grouping
-  - ``MAX_GROUPING_TOKENS`` (default: 10,000) - Limits the number of tokens processed in a single grouping operation
+  ================  =========================  ===========================
+  Limit             :func:`parse`,              :func:`format`
+                    :func:`parsestream`
+  ================  =========================  ===========================
+  nesting depth     250                        100
+                    (``PARSE_MAX_GROUPING_     (``MAX_GROUPING_DEPTH``)
+                    DEPTH``)
+  tokens in one     500,000                    10,000
+  group             (``PARSE_MAX_GROUPING_     (``MAX_GROUPING_TOKENS``)
+                    TOKENS``)
+  ================  =========================  ===========================
 
-  These limits can be modified by changing the constants in ``sqlparser.engine.grouping``
-  if your application requires processing larger SQL statements. Set a limit to ``None``
-  to completely disable it. However, increasing these values or disabling limits may
-  expose your application to DoS vulnerabilities when processing untrusted SQL input.
+  Grouping time grows linearly with the number of tokens, so :func:`parse`
+  allows large generated statements. :func:`format` keeps the lower limits
+  of sqlparse 0.6.1: with ``reindent``, each wrapped list item is aligned
+  under the column where it starts, so the output can grow with the square
+  of the list's length.
 
-  Example of modifying limits::
+  Set the limits for one call with ``max_grouping_depth`` and
+  ``max_grouping_tokens``; ``None`` turns a limit off::
+
+    sqlparser.parse(sql, max_grouping_tokens=2_000_000)
+    sqlparser.format(sql, reindent=True, max_grouping_tokens=50_000)
+
+  Or change the defaults, the constants in ``sqlparser.engine.grouping``
+  named in the table::
 
     import sqlparser.engine.grouping
 
@@ -143,8 +161,11 @@ of service (DoS) attacks:
     sqlparser.engine.grouping.MAX_GROUPING_TOKENS = 50000
 
     # Disable limits completely (use with extreme caution)
-    sqlparser.engine.grouping.MAX_GROUPING_DEPTH = None
-    sqlparser.engine.grouping.MAX_GROUPING_TOKENS = None
+    sqlparser.engine.grouping.PARSE_MAX_GROUPING_DEPTH = None
+    sqlparser.engine.grouping.PARSE_MAX_GROUPING_TOKENS = None
+
+  The per-call arguments apply to that call only, in any thread or task;
+  the constants apply to every call that doesn't pass its own.
 
 .. warning::
    Increasing the grouping limits or disabling them completely may make your

@@ -162,10 +162,11 @@ class TokenList(Token):
     list of child-tokens.
     """
 
-    __slots__ = 'tokens'
+    __slots__ = ('_index_hint', 'tokens')
 
     def __init__(self, tokens=None):
         self.tokens = tokens or []
+        self._index_hint = 0
         [setattr(token, 'parent', self) for token in self.tokens]
         super().__init__(None, ''.join(token.value for token in self.tokens))
         self.is_group = True
@@ -213,15 +214,21 @@ class TokenList(Token):
             idx = end
 
     def flatten(self):
-        """Generator yielding ungrouped tokens.
+        """Generator yielding ungrouped tokens, depth first.
 
-        This method is recursively called for all child tokens.
+        Walks the tree with an explicit stack rather than recursion, so a
+        deeply nested statement (e.g. a long ``a + b + c ...`` chain, which
+        nests one Operation per operator) cannot hit the recursion limit.
         """
-        for token in self.tokens:
-            if token.is_group:
-                yield from token.flatten()
-            else:
+        stack = [iter(self.tokens)]
+        while stack:
+            for token in stack[-1]:
+                if token.is_group:
+                    stack.append(iter(token.tokens))
+                    break
                 yield token
+            else:
+                stack.pop()
 
     def get_sublists(self):
         for token in self.tokens:
@@ -310,7 +317,21 @@ class TokenList(Token):
     def token_index(self, token, start=0):
         """Return list index of token."""
         start = start if isinstance(start, int) else self.token_index(start)
-        return start + self.tokens[start:].index(token)
+        tokens = self.tokens
+        # Filters walk a list front to back, inserting a token or two as they
+        # go, and look up each token they reach. Checking just past the last
+        # hit first keeps that walk linear; a full scan per lookup made wide
+        # lists quadratic (sqlparse PR #851). A token is in a list only once,
+        # so a miss near the hint falls back to the full scan.
+        hint = self._index_hint
+        try:
+            if hint < start:
+                raise ValueError
+            i = tokens.index(token, hint, hint + 256)
+        except ValueError:
+            i = tokens.index(token, start)
+        self._index_hint = i
+        return i
 
     def group_tokens(self, grp_cls, start, end, include_end=True,
                      extend=False):

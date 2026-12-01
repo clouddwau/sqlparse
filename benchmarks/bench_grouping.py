@@ -21,6 +21,8 @@ from sqlparser.engine import grouping
 # size below would be rejected before the measured work happens.
 grouping.MAX_GROUPING_DEPTH = None
 grouping.MAX_GROUPING_TOKENS = None
+grouping.PARSE_MAX_GROUPING_DEPTH = None
+grouping.PARSE_MAX_GROUPING_TOKENS = None
 sys.setrecursionlimit(20000)
 
 

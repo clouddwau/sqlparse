@@ -13,10 +13,24 @@ Notable Changes
   private reporting on clouddwau/sqlparse.
 * SECURITY: bytes input that is not valid UTF-8 is now decoded as latin-1,
   as the documentation always said. The old ``unicode-escape`` fallback also
-  decoded escape sequences in the SQL text, so ``'`` inside a string
+  decoded escape sequences in the SQL text, so ``\x27`` inside a string
   literal became a quote: it closed the string early and could turn the rest
   of the literal into a second statement, e.g. a ``DROP TABLE`` (sqlparse
   PR #852).
+* ``parse()`` and ``parsestream()`` have their own, higher grouping limits:
+  500,000 tokens in one group (was 10,000) and nesting depth 250 (was 100),
+  set by ``grouping.PARSE_MAX_GROUPING_TOKENS`` and
+  ``grouping.PARSE_MAX_GROUPING_DEPTH``. Large generated statements, such as
+  a 1,500-row ``INSERT ... VALUES`` or a 150-term ``a + b + ...`` expression,
+  now parse instead of raising ``SQLParseError``. Grouping time grows
+  linearly with the number of tokens (about 20 µs per token).
+  ``format()`` keeps the 0.6.1 limits, because ``reindent`` output can grow
+  with the square of a list's length.
+* Incompatible: ``parse()`` and ``parsestream()`` no longer read
+  ``grouping.MAX_GROUPING_DEPTH`` and ``grouping.MAX_GROUPING_TOKENS``. Code
+  that changes those to limit parsing should set the ``PARSE_`` constants or
+  pass the new arguments instead. ``format()`` and the ``group_*``
+  functions still read them.
 
 Enhancements
 
@@ -33,6 +47,16 @@ Enhancements
   dialects can be parsed in the same process and from several threads.
   ``FilterStack`` takes ``dialect=`` or ``lexer=``.
 * Dialect lexers read unclosed quoted strings in linear time.
+* New ``max_grouping_depth`` and ``max_grouping_tokens`` arguments for
+  ``parse``, ``parsestream``, ``format`` and ``FilterStack`` set the grouping
+  limits for one call; ``None`` turns a limit off. They are kept per thread
+  and per task, unlike the module constants.
+* ``TokenList.flatten()`` and ``str()`` no longer recurse, so they work on
+  trees of any depth that grouping allows.
+* ``TokenList.token_index()`` looks near the previous hit first, which makes
+  the ``reindent`` filter linear on long ``CASE`` expressions and
+  identifier lists (sqlparse PR #851), and the line-length measure in
+  ``reindent`` no longer copies the tokens before the current one.
 
 Bug Fixes
 

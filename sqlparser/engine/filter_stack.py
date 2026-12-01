@@ -19,12 +19,20 @@ class FilterStack:
 
     `dialect` picks the lexer (see :meth:`sqlparser.lexer.Lexer.for_dialect`);
     `lexer` passes one directly. Without either, the default lexer is used.
+
+    `max_grouping_depth` and `max_grouping_tokens` are the grouping limits
+    (see :func:`sqlparser.engine.grouping.group`); by default, the
+    module-level MAX_GROUPING_DEPTH and MAX_GROUPING_TOKENS.
     """
 
-    def __init__(self, strip_semicolon=False, dialect=None, lexer=None):
+    def __init__(self, strip_semicolon=False, dialect=None, lexer=None,
+                 max_grouping_depth=grouping.DEFAULT,
+                 max_grouping_tokens=grouping.DEFAULT):
         if lexer is None:
             lexer = Lexer.for_dialect(dialect)
         self.lexer = lexer
+        self.max_grouping_depth = max_grouping_depth
+        self.max_grouping_tokens = max_grouping_tokens
         self.preprocess = []
         self.stmtprocess = []
         self.postprocess = []
@@ -47,7 +55,8 @@ class FilterStack:
             # Output: Stream processed Statements
             for stmt in stream:
                 if self._grouping:
-                    stmt = grouping.group(stmt)
+                    stmt = grouping.group(stmt, self.max_grouping_depth,
+                                          self.max_grouping_tokens)
 
                 for filter_ in self.stmtprocess:
                     filter_.process(stmt)

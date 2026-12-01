@@ -5,6 +5,8 @@
 # This module is part of python-sqlparse and is released under
 # the BSD License: https://opensource.org/licenses/BSD-3-Clause
 
+import contextvars
+
 from sqlparser import sql
 from sqlparser import tokens as T
 from sqlparser.exceptions import SQLParseError
@@ -19,6 +21,46 @@ MAX_GROUPING_DEPTH = 100
 # Set to None to disable limit (not recommended for untrusted input)
 MAX_GROUPING_TOKENS = 10000
 
+# The two limits above are sqlparse 0.6.1's and still apply to format() and
+# to direct calls of the group_* functions. reindent output can grow with the
+# square of a list's length (each wrapped item is aligned under the column
+# where it starts), so format() keeps the low token limit.
+#
+# parse() and parsestream() use these instead. Grouping is linear in the
+# number of tokens, so the token limit can be high; the depth limit leaves
+# room below Python's recursion limit for code that walks the tree
+# recursively. Each entry point also takes max_grouping_depth and
+# max_grouping_tokens to set limits per call.
+PARSE_MAX_GROUPING_DEPTH = 250
+PARSE_MAX_GROUPING_TOKENS = 500_000
+
+
+class _Default:
+    def __repr__(self):
+        return 'DEFAULT'
+
+
+#: Stands for "the module-level limit" in the max_grouping_* arguments.
+DEFAULT = _Default()
+
+# (max_depth, max_tokens) for the group() call in progress. Unset, the
+# module-level limits apply. A context variable keeps calls in other threads
+# and tasks apart.
+_limits = contextvars.ContextVar('sqlparser_grouping_limits', default=None)
+
+
+def _check_limits(tlist, depth):
+    limits = _limits.get()
+    if limits is None:
+        max_depth, max_tokens = MAX_GROUPING_DEPTH, MAX_GROUPING_TOKENS
+    else:
+        max_depth, max_tokens = limits
+    if max_depth is not None and depth > max_depth:
+        raise SQLParseError(f"Maximum grouping depth exceeded ({max_depth}).")
+    if max_tokens is not None and len(tlist.tokens) > max_tokens:
+        raise SQLParseError(
+            f"Maximum number of tokens exceeded ({max_tokens}).")
+
 T_NUMERICAL = (T.Number, T.Number.Integer, T.Number.Float)
 T_STRING = (T.String, T.String.Single, T.String.Symbol)
 T_NAME = (T.Name, T.Name.Placeholder)
@@ -30,17 +72,7 @@ _DELIMITED_GROUPS = (sql.Parenthesis, sql.SquareBrackets, sql.Case,
 
 def _group_matching(tlist, cls, depth=0):
     """Groups Tokens that have beginning and end."""
-    if MAX_GROUPING_DEPTH is not None and depth > MAX_GROUPING_DEPTH:
-        raise SQLParseError(
-            f"Maximum grouping depth exceeded ({MAX_GROUPING_DEPTH})."
-        )
-
-    # Limit the number of tokens to prevent DoS attacks
-    if MAX_GROUPING_TOKENS is not None \
-       and len(tlist.tokens) > MAX_GROUPING_TOKENS:
-        raise SQLParseError(
-            f"Maximum number of tokens exceeded ({MAX_GROUPING_TOKENS})."
-        )
+    _check_limits(tlist, depth)
 
     opens = []
     tidx_offset = 0
@@ -443,7 +475,24 @@ def group_values(tlist):
         tlist.group_tokens(sql.Values, start_idx, end_idx, extend=True)
 
 
-def group(stmt):
+def group(stmt, max_depth=DEFAULT, max_tokens=DEFAULT):
+    """Group the tokens of *stmt* in place and return it.
+
+    *max_depth* and *max_tokens* limit nesting and the number of tokens in
+    one group; :data:`DEFAULT` means MAX_GROUPING_DEPTH / MAX_GROUPING_TOKENS
+    and None means no limit. Exceeding one raises SQLParseError.
+    """
+    limits = (MAX_GROUPING_DEPTH if max_depth is DEFAULT else max_depth,
+              MAX_GROUPING_TOKENS if max_tokens is DEFAULT else max_tokens)
+    reset = _limits.set(limits)
+    try:
+        _group_all(stmt)
+    finally:
+        _limits.reset(reset)
+    return stmt
+
+
+def _group_all(stmt):
     for func in [
         group_comments,
 
@@ -476,7 +525,6 @@ def group(stmt):
         group_values,
     ]:
         func(stmt)
-    return stmt
 
 
 def _is_delimiter(tlist, token):
@@ -501,17 +549,7 @@ def _group(tlist, cls, match,
            depth=0
            ):
     """Groups together tokens that are joined by a middle token. i.e. x < y"""
-    if MAX_GROUPING_DEPTH is not None and depth > MAX_GROUPING_DEPTH:
-        raise SQLParseError(
-            f"Maximum grouping depth exceeded ({MAX_GROUPING_DEPTH})."
-        )
-
-    # Limit the number of tokens to prevent DoS attacks
-    if MAX_GROUPING_TOKENS is not None \
-       and len(tlist.tokens) > MAX_GROUPING_TOKENS:
-        raise SQLParseError(
-            f"Maximum number of tokens exceeded ({MAX_GROUPING_TOKENS})."
-        )
+    _check_limits(tlist, depth)
 
     tidx_offset = 0
     pidx, prev_ = None, None

@@ -49,9 +49,17 @@ class ReindentFilter:
             parent = node.parent
             # ``Token`` doesn't implement ``__eq__``, so ``index()`` is an
             # identity lookup and safe against tokens sharing a value.
-            stack = parent.tokens[:parent.tokens.index(node)]
-            while stack:
-                prev_ = stack.pop()
+            # Siblings are read backwards in place: copying the prefix made
+            # each call O(position) even when the line break is close.
+            siblings = parent.tokens
+            j = parent.token_index(node) - 1
+            stack = []
+            while stack or j >= 0:
+                if stack:
+                    prev_ = stack.pop()
+                else:
+                    prev_ = siblings[j]
+                    j -= 1
                 if prev_.is_group:
                     stack.extend(prev_.tokens)
                     continue

@@ -97,7 +97,7 @@ Token types are defined in `sqlparser/tokens.py` and used for classification dur
 
 - `_group_matching()`: Groups tokens with matching open/close markers (parentheses, CASE/END, etc.)
 - Various `group_*()` functions for specific constructs (identifiers, functions, comparisons, etc.)
-- Includes DoS protection via `MAX_GROUPING_DEPTH` and `MAX_GROUPING_TOKENS` limits
+- Includes DoS protection via grouping limits: `MAX_GROUPING_DEPTH` / `MAX_GROUPING_TOKENS` (format() and the group_* functions) and `PARSE_MAX_GROUPING_DEPTH` / `PARSE_MAX_GROUPING_TOKENS` (parse() and parsestream()). `group(stmt, max_depth, max_tokens)` sets them for one call through a context variable read by `_check_limits()`.
 
 ### Formatting Filters
 

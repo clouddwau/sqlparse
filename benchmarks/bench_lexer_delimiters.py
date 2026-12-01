@@ -27,6 +27,8 @@ from sqlparser.engine import grouping
 # the lexer's true timing behind a SQLParseError at larger n.
 grouping.MAX_GROUPING_DEPTH = None
 grouping.MAX_GROUPING_TOKENS = None
+grouping.PARSE_MAX_GROUPING_DEPTH = None
+grouping.PARSE_MAX_GROUPING_TOKENS = None
 
 SIZES = (250, 500, 1000, 2000, 4000, 8000)
 
