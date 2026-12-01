@@ -25,6 +25,12 @@ benchmark:
 		echo; \
 	done
 
+regex-audit:
+	uv run --group dev python scripts/regex_audit.py
+
+fuzz:
+	HYPOTHESIS_PROFILE=fuzz uv run --group dev pytest tests/test_fuzz.py
+
 coverage:
 	uv run --group dev coverage run -m pytest tests/
 	uv run --group dev coverage combine

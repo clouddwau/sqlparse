@@ -1,8 +1,10 @@
 # Benchmarks
 
 Scaling benchmarks for the code paths that have carried quadratic-CPU
-(DoS) regressions.  They are developer tools, not part of the test suite:
-they are not run by `pytest` and not wired into CI.
+(DoS) regressions.  They are not part of the test suite (`pytest` doesn't
+run them); CI runs `make benchmark` on Python 3.12 and fails on
+super-linear growth.  `scripts/regex_audit.py` (`make regex-audit`) does the
+same for every lexer rule and dialect.
 
 Run one, or all of them at once:
 

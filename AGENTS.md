@@ -32,6 +32,17 @@ This project uses `uv` for dependency and environment management. Common command
 - Run a single one: `uv run --group dev python benchmarks/bench_grouping.py`
 - Each script exits non-zero if a measured code path grows super-linearly.
   See `benchmarks/README.md` for the options and for adding a benchmark.
+- Lexer ReDoS audit: `make regex-audit` (`scripts/regex_audit.py`) times every
+  lexer rule, and the whole lexer, for the default lexer and every dialect on
+  adversarial repeated input. Run it after changing `keywords.SQL_REGEX` or
+  `sqlparser/dialects/`. CI runs it with the benchmarks.
+
+### Fuzzing
+- `tests/test_fuzz.py` checks with Hypothesis, for every dialect, that lexing
+  and parsing keep every character and that parse, the tree accessors, split
+  and format raise nothing but `SQLParseError`. The test run uses 150 inputs
+  per property; `make fuzz` uses 20,000 (also run weekly by
+  `.github/workflows/fuzz.yml`).
 
 ### ETLAtlas gate
 - CI (`.github/workflows/etlatlas.yml`) benches sqlparse 0.6.1 and this checkout on the ETLAtlas corpus and runs `scripts/etlatlas_gate.py`, which fails if any corpus unit gets worse than `tests/etlatlas/baseline.json` or than sqlparse 0.6.1, and lists the remaining gaps.
@@ -130,7 +141,7 @@ The main entry points in `sqlparser/__init__.py`:
 Use `Lexer.add_keywords()` to extend the parser with new keywords for different SQL dialects.
 
 ### DoS Prevention
-Be aware of recursion limits and token count limits in grouping operations when handling untrusted SQL input.
+Be aware of recursion limits and token count limits in grouping operations when handling untrusted SQL input. parse() and format() have different default limits (see `sqlparser/engine/grouping.py`). A change that makes any code path super-linear must fail `make benchmark` or `make regex-audit`: add a vector when you add a code path that loops over tokens or text.
 
 ## Testing Conventions
 

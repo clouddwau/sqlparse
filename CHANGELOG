@@ -58,6 +58,18 @@ Enhancements
   identifier lists (sqlparse PR #851), and the line-length measure in
   ``reindent`` no longer copies the tokens before the current one.
 
+Internal
+
+* Property-based tests (Hypothesis) for every dialect: lexing and parsing
+  keep every character, and ``parse``, the tree accessors, ``split`` and
+  ``format`` raise nothing but ``SQLParseError``. ``make fuzz`` runs a long
+  campaign, and a weekly workflow runs it too.
+* ``scripts/regex_audit.py`` (``make regex-audit``, run in CI) checks every
+  lexer rule, and the whole lexer, of the default lexer and of every dialect
+  for super-linear time on adversarial input.
+* New ``benchmarks/bench_format_shapes.py`` for ``reindent`` on long
+  generated statements and ``parse`` past the old token limit.
+
 Bug Fixes
 
 * ``Function.get_window()`` returned an error instead of ``None`` for a

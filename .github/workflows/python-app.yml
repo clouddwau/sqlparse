@@ -67,6 +67,10 @@ jobs:
       if: matrix.python-version == '3.12' && matrix.os == 'ubuntu-latest'
       run: make benchmark
 
+    - name: Lexer ReDoS audit (fail on super-linear growth)
+      if: matrix.python-version == '3.12' && matrix.os == 'ubuntu-latest'
+      run: make regex-audit
+
     - name: Publish to codecov
       if: matrix.python-version == '3.11' && matrix.os == 'ubuntu-latest'
       uses: codecov/codecov-action@v4

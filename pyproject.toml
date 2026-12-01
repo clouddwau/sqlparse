@@ -81,6 +81,7 @@ dev = [
     "sphinx",
     "furo",
     "hatch>=1.18.0",
+    "hypothesis>=6.168.5",
 ]
 
 [tool.ruff]
