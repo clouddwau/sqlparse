@@ -1,0 +1,49 @@
+# Publishes clouddw-sqlparser to PyPI with trusted publishing (no API token).
+#
+# Not active until a maintainer:
+#   1. creates the "clouddw-sqlparser" project on PyPI and adds a trusted
+#      publisher for clouddwau/sqlparse, workflow publish.yml, environment "pypi";
+#   2. creates the "pypi" environment in this repository's settings, with
+#      required reviewers.
+# Until then a release run fails at the upload step and publishes nothing.
+
+name: Publish
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Test
+        run: uv run --group dev pytest tests/
+      - name: Build sdist and wheel
+        run: uv build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

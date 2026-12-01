@@ -11,6 +11,9 @@ on:
   schedule:
     - cron: '0 12 * * *'
 
+permissions:
+  contents: read
+
 jobs:
   test:
     name: Run tests on Python ${{ matrix.python-version }}
@@ -37,6 +40,8 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
 
     - name: Setup uv
       uses: astral-sh/setup-uv@v5
@@ -57,6 +62,10 @@ jobs:
         uv run --group dev coverage run -m pytest tests/
         uv run --group dev coverage combine
         uv run --group dev coverage xml
+
+    - name: Scaling benchmarks (fail on super-linear growth)
+      if: matrix.python-version == '3.12' && matrix.os == 'ubuntu-latest'
+      run: make benchmark
 
     - name: Publish to codecov
       if: matrix.python-version == '3.11' && matrix.os == 'ubuntu-latest'

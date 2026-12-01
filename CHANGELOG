@@ -1,3 +1,18 @@
+Development Version (clouddw-sqlparser 0.7.0)
+---------------------------------------------
+
+First release of the clouddwau fork. The package is imported as ``sqlparser``
+and published as ``clouddw-sqlparser``; the command line tool is
+``sqlparser-format`` and the pre-commit hook id is ``sqlparser-format``.
+
+Notable Changes
+
+* Renamed the package from ``sqlparse`` to ``sqlparser`` so both can be
+  installed side by side.
+* New SECURITY.md for the fork; vulnerabilities are reported through GitHub
+  private reporting on clouddwau/sqlparse.
+
+
 Release 0.6.1 (Nov 01, 2026)
 ----------------------------
 
