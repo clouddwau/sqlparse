@@ -14,7 +14,7 @@ python-sqlparse
 A non-validating SQL parser for Python. Split scripts into statements, format
 them, and walk their token tree.
 
-sqlparse tokenizes SQL text and groups the parts it recognizes into a tree of
+sqlparser tokenizes SQL text and groups the parts it recognizes into a tree of
 statements, clauses, identifiers and expressions. It accepts any input without
 validating it, and makes no assumptions about a particular SQL dialect, so
 vendor extensions and templated SQL parse too. It is a building block for

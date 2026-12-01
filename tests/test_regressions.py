@@ -3,14 +3,14 @@ import sys
 
 import pytest
 
-import sqlparse
-from sqlparse import sql, tokens as T
-from sqlparse.exceptions import SQLParseError
+import sqlparser
+from sqlparser import sql, tokens as T
+from sqlparser.exceptions import SQLParseError
 
 
 def test_issue9():
     # make sure where doesn't consume parenthesis
-    p = sqlparse.parse('(where 1)')[0]
+    p = sqlparser.parse('(where 1)')[0]
     assert isinstance(p, sql.Statement)
     assert len(p.tokens) == 1
     assert isinstance(p.tokens[0], sql.Parenthesis)
@@ -21,7 +21,7 @@ def test_issue9():
 
 
 def test_issue13():
-    parsed = sqlparse.parse("select 'one';\n"
+    parsed = sqlparser.parse("select 'one';\n"
                             "select 'two\\'';\n"
                             "select 'three';")
     assert len(parsed) == 3
@@ -32,20 +32,20 @@ def test_issue13():
                                '--', '--\n'])
 def test_issue26(s):
     # parse stand-alone comments
-    p = sqlparse.parse(s)[0]
+    p = sqlparser.parse(s)[0]
     assert len(p.tokens) == 1
     assert p.tokens[0].ttype is T.Comment.Single
 
 
 @pytest.mark.parametrize('value', ['create', 'CREATE'])
 def test_issue34(value):
-    t = sqlparse.parse("create")[0].token_first()
+    t = sqlparser.parse("create")[0].token_first()
     assert t.match(T.Keyword.DDL, value) is True
 
 
 def test_issue35():
     # missing space before LIMIT. Updated for #321
-    sql = sqlparse.format("select * from foo where bar = 1 limit 1",
+    sql = sqlparser.format("select * from foo where bar = 1 limit 1",
                           reindent=True)
     assert sql == "\n".join([
         "select *",
@@ -55,14 +55,14 @@ def test_issue35():
 
 
 def test_issue38():
-    sql = sqlparse.format("SELECT foo; -- comment", strip_comments=True)
+    sql = sqlparser.format("SELECT foo; -- comment", strip_comments=True)
     assert sql == "SELECT foo;"
-    sql = sqlparse.format("/* foo */", strip_comments=True)
+    sql = sqlparser.format("/* foo */", strip_comments=True)
     assert sql == ""
 
 
 def test_issue39():
-    p = sqlparse.parse('select user.id from user')[0]
+    p = sqlparser.parse('select user.id from user')[0]
     assert len(p.tokens) == 7
     idt = p.tokens[2]
     assert idt.__class__ == sql.Identifier
@@ -74,7 +74,7 @@ def test_issue39():
 
 def test_issue40():
     # make sure identifier lists in subselects are grouped
-    p = sqlparse.parse('SELECT id, name FROM '
+    p = sqlparser.parse('SELECT id, name FROM '
                        '(SELECT id, name FROM bar) as foo')[0]
     assert len(p.tokens) == 7
     assert p.tokens[2].__class__ == sql.IdentifierList
@@ -83,7 +83,7 @@ def test_issue40():
     sp = p.tokens[-1].tokens[0]
     assert sp.tokens[3].__class__ == sql.IdentifierList
     # make sure that formatting works as expected
-    s = sqlparse.format('SELECT id ==  name FROM '
+    s = sqlparser.format('SELECT id ==  name FROM '
                         '(SELECT id, name FROM bar)', reindent=True)
     assert s == '\n'.join([
         'SELECT id == name',
@@ -92,7 +92,7 @@ def test_issue40():
         '          name',
         '   FROM bar)'])
 
-    s = sqlparse.format('SELECT id ==  name FROM '
+    s = sqlparser.format('SELECT id ==  name FROM '
                         '(SELECT id, name FROM bar) as foo', reindent=True)
     assert s == '\n'.join([
         'SELECT id == name',
@@ -117,7 +117,7 @@ def test_issue40():
                                                ('get_typecast', 'text')])
 def test_issue78(s, func_name, result):
     # the bug author provided this nice examples, let's use them!
-    p = sqlparse.parse(s)[0]
+    p = sqlparser.parse(s)[0]
     i = p.tokens[2]
     assert isinstance(i, sql.Identifier)
 
@@ -143,7 +143,7 @@ def test_issue83():
                 $_$;
 
                 ALTER TABLE..... ;"""
-    t = sqlparse.split(sql)
+    t = sqlparser.split(sql)
     assert len(t) == 3
 
 
@@ -151,7 +151,7 @@ def test_comment_encoding_when_reindent():
     # There was an UnicodeEncodeError in the reindent filter that
     # casted every comment followed by a keyword to str.
     sql = 'select foo -- Comment containing Ümläuts\nfrom bar'
-    formatted = sqlparse.format(sql, reindent=True)
+    formatted = sqlparser.format(sql, reindent=True)
     assert formatted == sql
 
 
@@ -160,7 +160,7 @@ def test_parse_sql_with_binary():
     # digest = '|ËêplL4¡høN{'
     digest = '\x82|\xcb\x0e\xea\x8aplL4\xa1h\x91\xf8N{'
     sql = f"select * from foo where bar = '{digest}'"
-    formatted = sqlparse.format(sql, reindent=True)
+    formatted = sqlparser.format(sql, reindent=True)
     tformatted = f"select *\nfrom foo\nwhere bar = '{digest}'"
     assert formatted == tformatted
 
@@ -169,7 +169,7 @@ def test_dont_alias_keywords():
     # The _group_left_right function had a bug where the check for the
     # left side wasn't handled correctly. In one case this resulted in
     # a keyword turning into an identifier.
-    p = sqlparse.parse('FROM AS foo')[0]
+    p = sqlparser.parse('FROM AS foo')[0]
     assert len(p.tokens) == 5
     assert p.tokens[0].ttype is T.Keyword
     assert p.tokens[2].ttype is T.Keyword
@@ -178,7 +178,7 @@ def test_dont_alias_keywords():
 def test_format_accepts_encoding(load_file):
     # issue20
     sql = load_file('test_cp1251.sql', 'cp1251')
-    formatted = sqlparse.format(sql, reindent=True, encoding='cp1251')
+    formatted = sqlparser.format(sql, reindent=True, encoding='cp1251')
     tformatted = 'insert into foo\nvalues (1); -- Песня про надежду'
 
     assert formatted == tformatted
@@ -186,7 +186,7 @@ def test_format_accepts_encoding(load_file):
 
 def test_stream(get_stream):
     with get_stream("stream.sql") as stream:
-        p = sqlparse.parse(stream)[0]
+        p = sqlparser.parse(stream)[0]
         assert p.get_type() == 'INSERT'
 
 
@@ -195,7 +195,7 @@ def test_issue90():
            ' "width" = NULL, "height" = NULL, "rating_votes" = 0,'
            ' "rating_score" = 0, "thumbnail_width" = NULL,'
            ' "thumbnail_height" = NULL, "price" = 1, "description" = NULL')
-    formatted = sqlparse.format(sql, reindent=True)
+    formatted = sqlparser.format(sql, reindent=True)
     tformatted = '\n'.join([
         'UPDATE "gallery_photo"',
         'SET "owner_id" = 4018,',
@@ -213,7 +213,7 @@ def test_issue90():
 
 def test_except_formatting():
     sql = 'SELECT 1 FROM foo WHERE 2 = 3 EXCEPT SELECT 2 FROM bar WHERE 1 = 2'
-    formatted = sqlparse.format(sql, reindent=True)
+    formatted = sqlparser.format(sql, reindent=True)
     tformatted = '\n'.join([
         'SELECT 1',
         'FROM foo',
@@ -227,7 +227,7 @@ def test_except_formatting():
 
 def test_null_with_as():
     sql = 'SELECT NULL AS c1, NULL AS c2 FROM t1'
-    formatted = sqlparse.format(sql, reindent=True)
+    formatted = sqlparser.format(sql, reindent=True)
     tformatted = '\n'.join([
         'SELECT NULL AS c1,',
         '       NULL AS c2',
@@ -238,7 +238,7 @@ def test_null_with_as():
 def test_issue190_open_file(filepath):
     path = filepath('stream.sql')
     with open(path) as stream:
-        p = sqlparse.parse(stream)[0]
+        p = sqlparser.parse(stream)[0]
         assert p.get_type() == 'INSERT'
 
 
@@ -249,7 +249,7 @@ def test_issue193_splitting_function():
                  RETURN x;
                 END;
                 SELECT * FROM a.b;"""
-    statements = sqlparse.split(sql)
+    statements = sqlparser.split(sql)
     assert len(statements) == 2
 
 
@@ -263,13 +263,13 @@ def test_issue194_splitting_function():
                  RETURN x;
                 END;
                 SELECT * FROM a.b;"""
-    statements = sqlparse.split(sql)
+    statements = sqlparser.split(sql)
     assert len(statements) == 2
 
 
 def test_issue186_get_type():
     sql = "-- comment\ninsert into foo"
-    p = sqlparse.parse(sql)[0]
+    p = sqlparser.parse(sql)[0]
     assert p.get_type() == 'INSERT'
 
 
@@ -282,16 +282,16 @@ def test_issue212_py2unicode():
 
 def test_issue213_leadingws():
     sql = " select * from foo"
-    assert sqlparse.format(sql, strip_whitespace=True) == "select * from foo"
+    assert sqlparser.format(sql, strip_whitespace=True) == "select * from foo"
 
 
 def test_issue227_gettype_cte():
-    select_stmt = sqlparse.parse('SELECT 1, 2, 3 FROM foo;')
+    select_stmt = sqlparser.parse('SELECT 1, 2, 3 FROM foo;')
     assert select_stmt[0].get_type() == 'SELECT'
-    with_stmt = sqlparse.parse('WITH foo AS (SELECT 1, 2, 3)'
+    with_stmt = sqlparser.parse('WITH foo AS (SELECT 1, 2, 3)'
                                'SELECT * FROM foo;')
     assert with_stmt[0].get_type() == 'SELECT'
-    with2_stmt = sqlparse.parse("""
+    with2_stmt = sqlparser.parse("""
         WITH foo AS (SELECT 1 AS abc, 2 AS def),
              bar AS (SELECT * FROM something WHERE x > 1)
         INSERT INTO elsewhere SELECT * FROM foo JOIN bar;""")
@@ -300,7 +300,7 @@ def test_issue227_gettype_cte():
 
 def test_issue207_runaway_format():
     sql = 'select 1 from (select 1 as one, 2 as two, 3 from dual) t0'
-    p = sqlparse.format(sql, reindent=True)
+    p = sqlparser.format(sql, reindent=True)
     assert p == '\n'.join([
         "select 1",
         "from",
@@ -312,7 +312,7 @@ def test_issue207_runaway_format():
 
 def test_token_next_doesnt_ignore_skip_cm():
     sql = '--comment\nselect 1'
-    tok = sqlparse.parse(sql)[0].token_next(-1, skip_cm=True)[1]
+    tok = sqlparser.parse(sql)[0].token_next(-1, skip_cm=True)[1]
     assert tok.value == 'select'
 
 
@@ -321,7 +321,7 @@ def test_token_next_doesnt_ignore_skip_cm():
     'AS'
 ])
 def test_issue284_as_grouping(s):
-    p = sqlparse.parse(s)[0]
+    p = sqlparser.parse(s)[0]
     assert s == str(p)
 
 
@@ -337,14 +337,14 @@ def test_issue315_utf8_by_default():
         '\xec\x82\xac\xeb\x9e\x91\xed\x95\xb4\xec\x9a\x94'
     )
     sql = f"select * from foo where bar = '{digest}'"
-    formatted = sqlparse.format(sql, reindent=True)
+    formatted = sqlparser.format(sql, reindent=True)
     tformatted = f"select *\nfrom foo\nwhere bar = '{digest}'"
     assert formatted == tformatted
 
 
 def test_issue322_concurrently_is_keyword():
     s = 'CREATE INDEX CONCURRENTLY myindex ON mytable(col1);'
-    p = sqlparse.parse(s)[0]
+    p = sqlparser.parse(s)[0]
 
     assert len(p.tokens) == 12
     assert p.tokens[0].ttype is T.Keyword.DDL  # CREATE
@@ -361,12 +361,12 @@ def test_issue322_concurrently_is_keyword():
 
 ])
 def test_issue359_index_error_assignments(s):
-    sqlparse.parse(s)
-    sqlparse.format(s, strip_comments=True)
+    sqlparser.parse(s)
+    sqlparser.format(s, strip_comments=True)
 
 
 def test_issue469_copy_as_psql_command():
-    formatted = sqlparse.format(
+    formatted = sqlparser.format(
         '\\copy select * from foo',
         keyword_case='upper', identifier_case='capitalize')
     assert formatted == '\\copy SELECT * FROM Foo'
@@ -374,7 +374,7 @@ def test_issue469_copy_as_psql_command():
 
 @pytest.mark.xfail(reason='Needs to be fixed')
 def test_issue484_comments_and_newlines():
-    formatted = sqlparse.format('\n'.join([
+    formatted = sqlparser.format('\n'.join([
         'Create table myTable',
         '(',
         '  myId TINYINT NOT NULL, --my special comment',
@@ -396,18 +396,18 @@ DO instead (
 select 1;
 select 2;
 );'''
-    assert len(sqlparse.split(p_sql)) == 1
+    assert len(sqlparser.split(p_sql)) == 1
 
 
 def test_issue489_tzcasts():
-    p = sqlparse.parse('select bar at time zone \'UTC\' as foo')[0]
+    p = sqlparser.parse('select bar at time zone \'UTC\' as foo')[0]
     assert p.tokens[-1].has_alias() is True
     assert p.tokens[-1].get_alias() == 'foo'
 
 
 def test_issue562_tzcasts():
     # Test that whitespace between 'from' and 'bar' is retained
-    formatted = sqlparse.format(
+    formatted = sqlparser.format(
         'SELECT f(HOUR from bar AT TIME ZONE \'UTC\') from foo', reindent=True
     )
     assert formatted == \
@@ -416,25 +416,25 @@ def test_issue562_tzcasts():
 
 def test_as_in_parentheses_indents():
     # did raise NoneType has no attribute is_group in _process_parentheses
-    formatted = sqlparse.format('(as foo)', reindent=True)
+    formatted = sqlparser.format('(as foo)', reindent=True)
     assert formatted == '(as foo)'
 
 
 def test_format_invalid_where_clause():
     # did raise ValueError
-    formatted = sqlparse.format('where, foo', reindent=True)
+    formatted = sqlparser.format('where, foo', reindent=True)
     assert formatted == 'where, foo'
 
 
 def test_splitting_at_and_backticks_issue588():
-    splitted = sqlparse.split(
+    splitted = sqlparser.split(
         'grant foo to user1@`myhost`; grant bar to user1@`myhost`;')
     assert len(splitted) == 2
     assert splitted[-1] == 'grant bar to user1@`myhost`;'
 
 
 def test_comment_between_cte_clauses_issue632():
-    p, = sqlparse.parse("""
+    p, = sqlparser.parse("""
         WITH foo AS (),
              -- A comment before baz subquery
              baz AS ()
@@ -443,13 +443,13 @@ def test_comment_between_cte_clauses_issue632():
 
 
 def test_copy_issue672():
-    p = sqlparse.parse('select * from foo')[0]
+    p = sqlparser.parse('select * from foo')[0]
     copied = copy.deepcopy(p)
     assert str(p) == str(copied)
 
 
 def test_primary_key_issue740():
-    p = sqlparse.parse('PRIMARY KEY')[0]
+    p = sqlparser.parse('PRIMARY KEY')[0]
     assert len(p.tokens) == 1
     assert p.tokens[0].ttype == T.Keyword
 
@@ -457,7 +457,7 @@ def test_primary_key_issue740():
 def test_alter_table_row_format_issue773():
     # ROW_FORMAT is a keyword (like ENGINE), so it must not be absorbed into
     # the preceding table name as if it were an alias.
-    p = sqlparse.parse('ALTER TABLE mytable ROW_FORMAT=Dynamic')[0]
+    p = sqlparser.parse('ALTER TABLE mytable ROW_FORMAT=Dynamic')[0]
     row_format = p.token_next_by(m=(T.Keyword, 'ROW_FORMAT'))[1]
     assert row_format is not None
     # The table name should be parsed as a standalone identifier.
@@ -465,14 +465,14 @@ def test_alter_table_row_format_issue773():
     assert p.tokens[4].get_real_name() == 'mytable'
     assert p.tokens[4].get_alias() is None
     # Sanity check: ENGINE (already a keyword) behaves the same way.
-    e = sqlparse.parse('ALTER TABLE mytable ENGINE=InnoDB')[0]
+    e = sqlparser.parse('ALTER TABLE mytable ENGINE=InnoDB')[0]
     assert e.tokens[4].get_real_name() == 'mytable'
 
 
 def test_materialized_view_issue752():
-    p = sqlparse.parse('CREATE MATERIALIZED VIEW v AS SELECT 1')[0]
+    p = sqlparser.parse('CREATE MATERIALIZED VIEW v AS SELECT 1')[0]
     assert p.tokens[2].ttype == T.Keyword
-    formatted = sqlparse.format('create materialized view v as select 1',
+    formatted = sqlparser.format('create materialized view v as select 1',
                                 keyword_case='upper')
     assert formatted == 'CREATE MATERIALIZED VIEW v AS SELECT 1'
 
@@ -486,7 +486,7 @@ def test_between_leading_dot_float_issue601(sql):
     # (e.g. ``.03``) must not be reclassified as an identifier because of the
     # following period.  BETWEEN has to stay a keyword and the literals have to
     # remain standalone number tokens.
-    p = sqlparse.parse(sql)[0]
+    p = sqlparser.parse(sql)[0]
     kw = p.token_next_by(m=(T.Keyword, 'BETWEEN'))[1]
     assert kw is not None
     floats = list(p.flatten())
@@ -500,7 +500,7 @@ def test_keyword_before_qualified_name_still_grouped():
     # Regression guard for issue #601 fix: member access such as
     # ``schema.name`` (with or without surrounding spaces) must keep working.
     for stmt in ('select foo.bar', 'select foo . bar', 'select a.b.c'):
-        p = sqlparse.parse(stmt)[0]
+        p = sqlparser.parse(stmt)[0]
         ident = p.token_next_by(i=sql.Identifier)[1]
         assert ident is not None
 
@@ -515,7 +515,7 @@ def limit_recursion():
 
 def test_max_recursion(limit_recursion):
     with pytest.raises(SQLParseError):
-        sqlparse.parse('[' * 1000 + ']' * 1000)
+        sqlparser.parse('[' * 1000 + ']' * 1000)
 
 
 @pytest.mark.parametrize('sql, options', [
@@ -526,4 +526,4 @@ def test_max_recursion(limit_recursion):
     ('case when a then begin b end else c end', {'reindent_aligned': True}),
 ])
 def test_format_malformed_input_does_not_crash(sql, options):
-    assert isinstance(sqlparse.format(sql, **options), str)
+    assert isinstance(sqlparser.format(sql, **options), str)

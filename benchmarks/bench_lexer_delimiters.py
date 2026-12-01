@@ -20,7 +20,7 @@ import sys
 
 from _harness import Vector, main
 
-from sqlparse.engine import grouping
+from sqlparser.engine import grouping
 
 # Disable the grouping-stage DoS guards.  They fire only after lexing
 # completes and do not bound regex CPU time, so they would otherwise mask
@@ -50,5 +50,5 @@ VECTORS = [
 
 if __name__ == '__main__':
     sys.exit(main('lexer delimiters', VECTORS,
-                  note='GHSA-prg7-hcfm-mfcr -- sqlparse.parse',
+                  note='GHSA-prg7-hcfm-mfcr -- sqlparser.parse',
                   argv=sys.argv[1:]))

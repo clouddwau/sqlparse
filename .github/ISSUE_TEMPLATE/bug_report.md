@@ -20,7 +20,7 @@ A clear and concise description of what you expected to happen.
 
 **Versions (please complete the following information):**
  - Python: [e.g. 3.11.2]
- - sqlparse: [e.g. 0.4.1]
+ - sqlparser (clouddw-sqlparser): [e.g. 0.7.0]
 
 **Additional context**
 Add any other context about the problem here.

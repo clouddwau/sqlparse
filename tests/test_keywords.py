@@ -1,7 +1,7 @@
 import pytest
 
-from sqlparse import tokens
-from sqlparse.lexer import Lexer
+from sqlparser import tokens
+from sqlparser.lexer import Lexer
 
 
 class TestSQLREGEX:

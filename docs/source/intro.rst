@@ -5,43 +5,43 @@ Introduction
 Download & Installation
 -----------------------
 
-Install :mod:`sqlparse` from the `Python Package Index (PyPI)
-<https://pypi.org/project/sqlparse/>`_ using :command:`pip`:
+Install :mod:`sqlparser` from the `Python Package Index (PyPI)
+<https://pypi.org/project/clouddw-sqlparser/>`_ using :command:`pip`:
 
 .. code-block:: bash
 
-   $ pip install sqlparse
+   $ pip install clouddw-sqlparser
 
-:mod:`sqlparse` requires Python 3.10 or later and has no dependencies.
+:mod:`sqlparser` requires Python 3.10 or later and has no dependencies.
 
 
 Getting Started
 ---------------
 
-The :mod:`sqlparse` module provides three simple functions on module level
+The :mod:`sqlparser` module provides three simple functions on module level
 to achieve some common tasks when working with SQL statements.
 This section shows some simple usage examples of these functions.
 
 Let's get started with splitting a string containing one or more SQL
-statements into a list of single statements using :meth:`~sqlparse.split`:
+statements into a list of single statements using :meth:`~sqlparser.split`:
 
 .. code-block:: python
 
-  >>> import sqlparse
+  >>> import sqlparser
   >>> sql = 'select * from foo; select * from bar;'
-  >>> sqlparse.split(sql)
+  >>> sqlparser.split(sql)
   ['select * from foo;', 'select * from bar;']
 
 The end of a statement is identified by the occurrence of a semicolon.
 Semicolons within certain SQL constructs like ``BEGIN ... END`` blocks
 are handled correctly by the splitting mechanism.
 
-SQL statements can be beautified by using the :meth:`~sqlparse.format` function.
+SQL statements can be beautified by using the :meth:`~sqlparser.format` function.
 
 .. code-block:: python
 
   >>> sql = 'select * from foo where id in (select id from bar);'
-  >>> print(sqlparse.format(sql, reindent=True, keyword_case='upper'))
+  >>> print(sqlparser.format(sql, reindent=True, keyword_case='upper'))
   SELECT *
   FROM foo
   WHERE id IN
@@ -60,18 +60,18 @@ of SQL and then it tries to analyze as much as possible without making
 too much assumptions about the concrete dialect or the actual statement.
 At least it's up to the user of this API to interpret the results right.
 
-When using the :meth:`~sqlparse.parse` function a tuple of
-:class:`~sqlparse.sql.Statement` instances is returned:
+When using the :meth:`~sqlparser.parse` function a tuple of
+:class:`~sqlparser.sql.Statement` instances is returned:
 
 .. code-block:: python
 
   >>> sql = 'select * from "someschema"."mytable" where id = 1'
-  >>> parsed = sqlparse.parse(sql)
+  >>> parsed = sqlparser.parse(sql)
   >>> parsed
   (<Statement 'select...' at 0x9ad08ec>,)
 
 Each item of the tuple is a single statement as identified by the above
-mentioned :meth:`~sqlparse.split` function. So let's grab the only element
+mentioned :meth:`~sqlparser.split` function. So let's grab the only element
 from that list and have a look at the ``tokens`` attribute.
 Sub-tokens are stored in this attribute.
 
@@ -110,7 +110,7 @@ To check out the latest sources of this module run
 
    $ git clone https://github.com/andialbrecht/sqlparse.git
 
-:mod:`sqlparse` is tested under Python 3.10+ and PyPy. Tests are run
+:mod:`sqlparser` is tested under Python 3.10+ and PyPy. Tests are run
 automatically for each commit and pull request on `GitHub Actions
 <https://github.com/andialbrecht/sqlparse/actions>`_.
 

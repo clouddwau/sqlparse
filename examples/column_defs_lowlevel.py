@@ -9,7 +9,7 @@
 # Example for retrieving column definitions from a CREATE statement
 # using low-level functions.
 
-import sqlparse
+import sqlparser
 
 
 def extract_definitions(token_list):
@@ -20,15 +20,15 @@ def extract_definitions(token_list):
     for token in token_list.flatten():
         if token.is_whitespace:
             continue
-        elif token.match(sqlparse.tokens.Punctuation, '('):
+        elif token.match(sqlparser.tokens.Punctuation, '('):
             par_level += 1
             continue
-        if token.match(sqlparse.tokens.Punctuation, ')'):
+        if token.match(sqlparser.tokens.Punctuation, ')'):
             if par_level == 0:
                 break
             else:
                 par_level -= 1
-        elif token.match(sqlparse.tokens.Punctuation, ','):
+        elif token.match(sqlparser.tokens.Punctuation, ','):
             if tmp:
                 definitions.append(tmp)
             tmp = []
@@ -45,10 +45,10 @@ if __name__ == '__main__':
              title varchar(200) not null,
              description text);"""
 
-    parsed = sqlparse.parse(SQL)[0]
+    parsed = sqlparser.parse(SQL)[0]
 
     # extract the parenthesis which holds column definitions
-    _, par = parsed.token_next_by(i=sqlparse.sql.Parenthesis)
+    _, par = parsed.token_next_by(i=sqlparser.sql.Parenthesis)
     columns = extract_definitions(par)
 
     for column in columns:

@@ -10,11 +10,11 @@
 # SELECT statements.
 #
 # See:
-# https://groups.google.com/forum/#!forum/sqlparse/browse_thread/thread/b0bd9a022e9d4895
+# https://groups.google.com/forum/#!forum/sqlparser/browse_thread/thread/b0bd9a022e9d4895
 
-import sqlparse
-from sqlparse.sql import IdentifierList, Identifier
-from sqlparse.tokens import Keyword, DML
+import sqlparser
+from sqlparser.sql import IdentifierList, Identifier
+from sqlparser.tokens import Keyword, DML
 
 
 def is_subselect(parsed):
@@ -54,7 +54,7 @@ def extract_table_identifiers(token_stream):
 
 
 def extract_tables(sql):
-    stream = extract_from_part(sqlparse.parse(sql)[0])
+    stream = extract_from_part(sqlparser.parse(sql)[0])
     return list(extract_table_identifiers(stream))
 
 

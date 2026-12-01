@@ -15,8 +15,8 @@ import re
 from io import TextIOBase
 from threading import Lock
 
-from sqlparse import keywords, tokens
-from sqlparse.utils import consume
+from sqlparser import keywords, tokens
+from sqlparser.utils import consume
 
 
 class Lexer:
@@ -33,7 +33,7 @@ class Lexer:
     # - The lexer class uses an explicit singleton behavior with the
     #   instance-getter method get_default_instance(). This mechanism has
     #   the advantage that the call signature of the entry-points to the
-    #   sqlparse library are not affected. Also, usage of sqlparse in third
+    #   sqlparser library are not affected. Also, usage of sqlparser in third
     #   party code does not need to be adapted. On the other hand, the current
     #   implementation does not easily allow for multiple SQL dialects to be
     #   parsed in the same process.
@@ -47,7 +47,7 @@ class Lexer:
     @classmethod
     def get_default_instance(cls):
         """Returns the lexer instance used internally
-        by the sqlparse core functions."""
+        by the sqlparser core functions."""
         with cls._lock:
             if cls._default_instance is None:
                 cls._default_instance = cls()

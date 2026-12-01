@@ -7,11 +7,11 @@
 
 """filter"""
 
-from sqlparse import lexer
-from sqlparse.engine import grouping
-from sqlparse.engine.statement_splitter import StatementSplitter
-from sqlparse.exceptions import SQLParseError
-from sqlparse.filters import StripTrailingSemicolonFilter
+from sqlparser import lexer
+from sqlparser.engine import grouping
+from sqlparser.engine.statement_splitter import StatementSplitter
+from sqlparser.exceptions import SQLParseError
+from sqlparser.filters import StripTrailingSemicolonFilter
 
 
 class FilterStack:

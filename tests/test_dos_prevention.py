@@ -1,13 +1,13 @@
-"""Tests for DoS prevention mechanisms in sqlparse."""
+"""Tests for DoS prevention mechanisms in sqlparser."""
 
 import pytest
-import sqlparse
-from sqlparse.exceptions import SQLParseError
+import sqlparser
+from sqlparser.exceptions import SQLParseError
 import time
 
 
 class TestDoSPrevention:
-    """Test cases to ensure sqlparse is protected against DoS attacks."""
+    """Test cases to ensure sqlparser is protected against DoS attacks."""
 
     def test_large_tuple_list_performance(self):
         """Test that parsing a large list of tuples raises SQLParseError."""
@@ -26,7 +26,7 @@ class TestDoSPrevention:
 
         # Should raise SQLParseError due to token limit
         with pytest.raises(SQLParseError, match="Maximum number of tokens exceeded"):
-            sqlparse.format(sql, reindent=True, keyword_case="upper")
+            sqlparser.format(sql, reindent=True, keyword_case="upper")
 
     def test_deeply_nested_groups_limited(self):
         """Test that deeply nested groups raise SQLParseError."""
@@ -35,7 +35,7 @@ class TestDoSPrevention:
 
         # Should raise SQLParseError due to depth limit
         with pytest.raises(SQLParseError, match="Maximum grouping depth exceeded"):
-            sqlparse.format(sql, reindent=True)
+            sqlparser.format(sql, reindent=True)
 
     def test_very_large_token_list_limited(self):
         """Test that very large token lists raise SQLParseError."""
@@ -48,7 +48,7 @@ class TestDoSPrevention:
 
         # Should raise SQLParseError due to token limit
         with pytest.raises(SQLParseError, match="Maximum number of tokens exceeded"):
-            sqlparse.format(sql, reindent=True)
+            sqlparser.format(sql, reindent=True)
 
     def test_nested_paren_within_cap_under_1s(self):
         """Reaching MAX_GROUPING_DEPTH must not require multi-second CPU.
@@ -62,7 +62,7 @@ class TestDoSPrevention:
         sql = 'SELECT ' + '(' * 1000 + '1' + ')' * 1000
         t0 = time.perf_counter()
         with pytest.raises(SQLParseError, match='Maximum grouping depth'):
-            sqlparse.parse(sql)
+            sqlparser.parse(sql)
         dt = time.perf_counter() - t0
         assert dt < 1.0, f'parse took {dt:.2f}s, expected sub-second'
 
@@ -74,7 +74,7 @@ class TestDoSPrevention:
         sql = f'SELECT {case} FROM t'
         t0 = time.perf_counter()
         with pytest.raises(SQLParseError, match='Maximum grouping depth'):
-            sqlparse.parse(sql)
+            sqlparser.parse(sql)
         dt = time.perf_counter() - t0
         assert dt < 1.0, f'parse took {dt:.2f}s, expected sub-second'
 
@@ -89,7 +89,7 @@ class TestDoSPrevention:
         ORDER BY p.published_at DESC
         """
 
-        result = sqlparse.format(sql, reindent=True, keyword_case="upper")
+        result = sqlparser.format(sql, reindent=True, keyword_case="upper")
 
         assert "SELECT" in result
         assert "FROM" in result
@@ -110,7 +110,7 @@ class TestDoSPrevention:
 
         sql += ", ".join(tuples) + ")"
 
-        result = sqlparse.format(sql, reindent=True, keyword_case="upper")
+        result = sqlparser.format(sql, reindent=True, keyword_case="upper")
 
         assert "SELECT" in result
         assert "WHERE" in result
@@ -128,6 +128,6 @@ def test_unterminated_quotes_format_under_1s():
     """
     for sql in ('"\\' * 20000, "'\\" * 20000):
         t0 = time.perf_counter()
-        sqlparse.format(sql)
+        sqlparser.format(sql)
         dt = time.perf_counter() - t0
         assert dt < 1.0, f'format took {dt:.2f}s, expected sub-second'

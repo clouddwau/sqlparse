@@ -3,7 +3,7 @@
 Analyzing the Parsed Statement
 ==============================
 
-When the :meth:`~sqlparse.parse` function is called the returned value
+When the :meth:`~sqlparser.parse` function is called the returned value
 is a tree-ish representation of the analyzed statements. The returned
 objects can be used by applications to retrieve further information about
 the parsed SQL.
@@ -13,14 +13,14 @@ Base Classes
 ------------
 
 All returned objects inherit from these base classes.
-The :class:`~sqlparse.sql.Token` class represents a single token and
-:class:`~sqlparse.sql.TokenList` class is a group of tokens.
+The :class:`~sqlparser.sql.Token` class represents a single token and
+:class:`~sqlparser.sql.TokenList` class is a group of tokens.
 The latter provides methods for inspecting its child tokens.
 
-.. autoclass:: sqlparse.sql.Token
+.. autoclass:: sqlparser.sql.Token
    :members:
 
-.. autoclass:: sqlparse.sql.TokenList
+.. autoclass:: sqlparser.sql.TokenList
    :members:
 
 
@@ -29,36 +29,36 @@ SQL Representing Classes
 
 The following classes represent distinct parts of a SQL statement.
 
-.. autoclass:: sqlparse.sql.Statement
+.. autoclass:: sqlparser.sql.Statement
    :members:
 
-.. autoclass:: sqlparse.sql.Comment
+.. autoclass:: sqlparser.sql.Comment
    :members:
 
-.. autoclass:: sqlparse.sql.Identifier
+.. autoclass:: sqlparser.sql.Identifier
    :members:
 
-.. autoclass:: sqlparse.sql.IdentifierList
+.. autoclass:: sqlparser.sql.IdentifierList
    :members:
 
-.. autoclass:: sqlparse.sql.Where
+.. autoclass:: sqlparser.sql.Where
    :members:
 
-.. autoclass:: sqlparse.sql.Case
+.. autoclass:: sqlparser.sql.Case
    :members:
 
-.. autoclass:: sqlparse.sql.Parenthesis
+.. autoclass:: sqlparser.sql.Parenthesis
    :members:
 
-.. autoclass:: sqlparse.sql.If
+.. autoclass:: sqlparser.sql.If
    :members:
 
-.. autoclass:: sqlparse.sql.For
+.. autoclass:: sqlparser.sql.For
    :members:
 
-.. autoclass:: sqlparse.sql.Assignment
+.. autoclass:: sqlparser.sql.Assignment
    :members:
 
-.. autoclass:: sqlparse.sql.Comparison
+.. autoclass:: sqlparser.sql.Comparison
    :members:
 

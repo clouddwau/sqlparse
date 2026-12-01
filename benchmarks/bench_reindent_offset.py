@@ -22,7 +22,7 @@ import sys
 
 from _harness import Vector, main
 
-import sqlparse
+import sqlparser
 
 
 def in_tuple_list(n):
@@ -38,7 +38,7 @@ def values_list(n):
 
 
 def reindent(sql):
-    return sqlparse.format(sql, reindent=True)
+    return sqlparser.format(sql, reindent=True)
 
 
 VECTORS = [
@@ -48,5 +48,5 @@ VECTORS = [
 
 if __name__ == '__main__':
     sys.exit(main('reindentation offsets', VECTORS,
-                  note='GHSA-cfqr-cjx5-5jcm -- sqlparse.format(reindent=True)',
+                  note='GHSA-cfqr-cjx5-5jcm -- sqlparser.format(reindent=True)',
                   argv=sys.argv[1:]))

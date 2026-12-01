@@ -14,7 +14,7 @@ import sys
 
 from _harness import Vector, main
 
-from sqlparse.engine import grouping
+from sqlparser.engine import grouping
 
 # Disable the grouping-stage DoS guards.  They are a policy limit on
 # untrusted input, not a property of the engine: with them in place every
@@ -48,4 +48,4 @@ VECTORS = [
 
 if __name__ == '__main__':
     sys.exit(main('grouping engine', VECTORS,
-                  note='sqlparse.parse', argv=sys.argv[1:]))
+                  note='sqlparser.parse', argv=sys.argv[1:]))

@@ -7,9 +7,9 @@
 
 import re
 
-from sqlparse import sql
-from sqlparse import tokens as T
-from sqlparse.utils import split_unquoted_newlines
+from sqlparser import sql
+from sqlparser import tokens as T
+from sqlparser.utils import split_unquoted_newlines
 
 
 class StripCommentsFilter:

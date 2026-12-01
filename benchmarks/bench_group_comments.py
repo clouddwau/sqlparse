@@ -17,7 +17,7 @@ import sys
 
 from _harness import Vector, main
 
-import sqlparse
+import sqlparser
 
 
 def comment_only_statement(n):
@@ -29,7 +29,7 @@ SIZES = (1000, 2000, 4000, 8000)
 VECTORS = [
     Vector('parse', comment_only_statement, SIZES),
     Vector('format strip_comments=True', comment_only_statement, SIZES,
-           lambda sql: sqlparse.format(sql, strip_comments=True)),
+           lambda sql: sqlparser.format(sql, strip_comments=True)),
 ]
 
 if __name__ == '__main__':

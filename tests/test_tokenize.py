@@ -3,9 +3,9 @@ from io import StringIO
 
 import pytest
 
-import sqlparse
-from sqlparse import lexer
-from sqlparse import sql, tokens as T
+import sqlparser
+from sqlparser import lexer
+from sqlparser import sql, tokens as T
 
 
 def test_tokenize_simple():
@@ -88,19 +88,19 @@ def test_token_flatten():
 
 
 def test_tokenlist_repr():
-    p = sqlparse.parse('foo, bar, baz')[0]
+    p = sqlparser.parse('foo, bar, baz')[0]
     tst = "<IdentifierList 'foo, b...' at 0x"
     assert repr(p.tokens[0])[:len(tst)] == tst
 
 
 def test_single_quotes():
-    p = sqlparse.parse("'test'")[0]
+    p = sqlparser.parse("'test'")[0]
     tst = "<Single \"'test'\" at 0x"
     assert repr(p.tokens[0])[:len(tst)] == tst
 
 
 def test_tokenlist_first():
-    p = sqlparse.parse(' select foo')[0]
+    p = sqlparser.parse(' select foo')[0]
     first = p.token_first()
     assert first.value == 'select'
     assert p.token_first(skip_ws=False).value == ' '
@@ -150,13 +150,13 @@ def test_stream_error():
     'INNER JOIN',
     'LEFT INNER JOIN'])
 def test_parse_join(expr):
-    p = sqlparse.parse(f'{expr} foo')[0]
+    p = sqlparser.parse(f'{expr} foo')[0]
     assert len(p.tokens) == 3
     assert p.tokens[0].ttype is T.Keyword
 
 
 def test_parse_union():  # issue294
-    p = sqlparse.parse('UNION ALL')[0]
+    p = sqlparser.parse('UNION ALL')[0]
     assert len(p.tokens) == 1
     assert p.tokens[0].ttype is T.Keyword
 
@@ -164,7 +164,7 @@ def test_parse_union():  # issue294
 @pytest.mark.parametrize('s', ['END IF', 'END   IF', 'END\t\nIF',
                                'END LOOP', 'END   LOOP', 'END\t\nLOOP'])
 def test_parse_endifloop(s):
-    p = sqlparse.parse(s)[0]
+    p = sqlparser.parse(s)[0]
     assert len(p.tokens) == 1
     assert p.tokens[0].ttype is T.Keyword
 
@@ -176,7 +176,7 @@ def test_parse_endifloop(s):
     'DESC NULLS FIRST', 'DESC NULLS LAST',
 ])
 def test_parse_order(s):  # issue487
-    p = sqlparse.parse(s)[0]
+    p = sqlparser.parse(s)[0]
     assert len(p.tokens) == 1
     assert p.tokens[0].ttype is T.Keyword.Order
 
@@ -188,7 +188,7 @@ def test_parse_order(s):  # issue487
     'v$name',  # issue291
 ])
 def test_parse_identifiers(s):
-    p = sqlparse.parse(s)[0]
+    p = sqlparser.parse(s)[0]
     assert len(p.tokens) == 1
     token = p.tokens[0]
     assert str(token) == s
@@ -196,19 +196,19 @@ def test_parse_identifiers(s):
 
 
 def test_parse_group_by():
-    p = sqlparse.parse('GROUP BY')[0]
+    p = sqlparser.parse('GROUP BY')[0]
     assert len(p.tokens) == 1
     assert p.tokens[0].ttype is T.Keyword
 
 
 def test_parse_order_by():
-    p = sqlparse.parse('ORDER BY')[0]
+    p = sqlparser.parse('ORDER BY')[0]
     assert len(p.tokens) == 1
     assert p.tokens[0].ttype is T.Keyword
 
 
 def test_parse_window_as():
-    p = sqlparse.parse('WINDOW w AS')[0]
+    p = sqlparser.parse('WINDOW w AS')[0]
     assert len(p.tokens) == 5
     assert p.tokens[0].ttype is T.Keyword
 
@@ -218,7 +218,7 @@ def test_parse_window_as():
     "NOT   LIKE", "NOT    ILIKE",
 ))
 def test_like_and_ilike_parsed_as_comparisons(s):
-    p = sqlparse.parse(s)[0]
+    p = sqlparser.parse(s)[0]
     assert len(p.tokens) == 1
     assert p.tokens[0].ttype == T.Operator.Comparison
 
@@ -227,7 +227,7 @@ def test_like_and_ilike_parsed_as_comparisons(s):
     "LIKEaaa", "bILIKE", "aaILIKEbb", "NOTLIKE", "NOTILIKE",
 ))
 def test_near_like_and_ilike_parsed_appropriately(s):
-    p = sqlparse.parse(s)[0]
+    p = sqlparser.parse(s)[0]
     assert len(p.tokens) == 1
     assert isinstance(p.tokens[0], sql.Identifier)
 
@@ -236,13 +236,13 @@ def test_near_like_and_ilike_parsed_appropriately(s):
     'AT TIME ZONE \'UTC\'',
 ))
 def test_parse_tzcast(s):
-    p = sqlparse.parse(s)[0]
+    p = sqlparser.parse(s)[0]
     assert len(p.tokens) == 1
     assert p.tokens[0].ttype == T.Keyword.TZCast
 
 
 def test_cli_commands():
-    p = sqlparse.parse('\\copy')[0]
+    p = sqlparser.parse('\\copy')[0]
     assert len(p.tokens) == 1
     assert p.tokens[0].ttype == T.Command
 

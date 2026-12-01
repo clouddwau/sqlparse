@@ -6,7 +6,7 @@ name: Python application
 on:
   push:
     branches:
-    - master
+    - main
   pull_request:
   schedule:
     - cron: '0 12 * * *'
@@ -49,7 +49,7 @@ jobs:
 
     - name: Run lint (Python 3.11 only)
       if: matrix.python-version == '3.11' && matrix.os == 'ubuntu-latest'
-      run: uv run --group dev ruff check sqlparse/
+      run: uv run --group dev ruff check sqlparser/
 
     - name: Generate coverage report (Python 3.11 only)
       if: matrix.python-version == '3.11' && matrix.os == 'ubuntu-latest'

@@ -1,19 +1,19 @@
-:mod:`sqlparse` -- Parse SQL statements
+:mod:`sqlparser` -- Parse SQL statements
 =======================================
 
-.. module:: sqlparse
+.. module:: sqlparser
    :synopsis: Parse SQL statements.
 
-The :mod:`sqlparse` module provides the following functions on module-level.
+The :mod:`sqlparser` module provides the following functions on module-level.
 
-.. autofunction:: sqlparse.split
+.. autofunction:: sqlparser.split
 
-.. autofunction:: sqlparse.format
+.. autofunction:: sqlparser.format
 
-.. autofunction:: sqlparse.parse
+.. autofunction:: sqlparser.parse
 
 In most cases there's no need to set the `encoding` parameter. If
-`encoding` is not set, sqlparse assumes that the given SQL statement
+`encoding` is not set, sqlparser assumes that the given SQL statement
 is encoded either in utf-8 or latin-1.
 
 
@@ -22,7 +22,7 @@ is encoded either in utf-8 or latin-1.
 Formatting of SQL Statements
 ----------------------------
 
-The :meth:`~sqlparse.format` function accepts the following keyword arguments.
+The :meth:`~sqlparser.format` function accepts the following keyword arguments.
 
 ``keyword_case``
   Changes how keywords are formatted. Allowed values are "upper", "lower"
@@ -89,7 +89,7 @@ Security and Performance Considerations
 ---------------------------------------
 
 For developers working with very large SQL statements or in security-sensitive
-environments, sqlparse includes built-in protections against potential denial
+environments, sqlparser includes built-in protections against potential denial
 of service (DoS) attacks:
 
 **Grouping Limits**
@@ -99,22 +99,22 @@ of service (DoS) attacks:
   - ``MAX_GROUPING_DEPTH`` (default: 100) - Limits recursion depth during token grouping
   - ``MAX_GROUPING_TOKENS`` (default: 10,000) - Limits the number of tokens processed in a single grouping operation
 
-  These limits can be modified by changing the constants in ``sqlparse.engine.grouping``
+  These limits can be modified by changing the constants in ``sqlparser.engine.grouping``
   if your application requires processing larger SQL statements. Set a limit to ``None``
   to completely disable it. However, increasing these values or disabling limits may
   expose your application to DoS vulnerabilities when processing untrusted SQL input.
 
   Example of modifying limits::
 
-    import sqlparse.engine.grouping
+    import sqlparser.engine.grouping
 
     # Increase limits (use with caution)
-    sqlparse.engine.grouping.MAX_GROUPING_DEPTH = 200
-    sqlparse.engine.grouping.MAX_GROUPING_TOKENS = 50000
+    sqlparser.engine.grouping.MAX_GROUPING_DEPTH = 200
+    sqlparser.engine.grouping.MAX_GROUPING_TOKENS = 50000
 
     # Disable limits completely (use with extreme caution)
-    sqlparse.engine.grouping.MAX_GROUPING_DEPTH = None
-    sqlparse.engine.grouping.MAX_GROUPING_TOKENS = None
+    sqlparser.engine.grouping.MAX_GROUPING_DEPTH = None
+    sqlparser.engine.grouping.MAX_GROUPING_TOKENS = None
 
 .. warning::
    Increasing the grouping limits or disabling them completely may make your

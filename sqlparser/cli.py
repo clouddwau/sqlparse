@@ -9,11 +9,11 @@
 Why does this file exist, and why not put this in __main__?
   You might be tempted to import things from __main__ later, but that will
   cause problems: the code will get executed twice:
-  - When you run `python -m sqlparse` python will execute
+  - When you run `python -m sqlparser` python will execute
     ``__main__.py`` as a script. That means there won't be any
-    ``sqlparse.__main__`` in ``sys.modules``.
+    ``sqlparser.__main__`` in ``sys.modules``.
   - When you import __main__ it will get executed again (as a module) because
-    there's no ``sqlparse.__main__`` in ``sys.modules``.
+    there's no ``sqlparser.__main__`` in ``sys.modules``.
   Also see (1) from http://click.pocoo.org/5/setuptools/#setuptools-integration
 """
 
@@ -21,8 +21,8 @@ import argparse
 import sys
 from io import TextIOWrapper
 
-import sqlparse
-from sqlparse.exceptions import SQLParseError
+import sqlparser
+from sqlparser.exceptions import SQLParseError
 
 
 # TODO: Add CLI Tests
@@ -58,7 +58,7 @@ def create_parser():
     parser.add_argument(
         '--version',
         action='version',
-        version=sqlparse.__version__)
+        version=sqlparser.__version__)
 
     group = parser.add_argument_group('Formatting Options')
 
@@ -196,12 +196,12 @@ def _process_file(filename, args):
     # the file, so a formatting error would otherwise leave it empty.
     formatter_opts = vars(args)
     try:
-        formatter_opts = sqlparse.formatter.validate_options(formatter_opts)
+        formatter_opts = sqlparser.formatter.validate_options(formatter_opts)
     except SQLParseError as e:
         return _error(f'Invalid options: {e}')
 
     try:
-        s = sqlparse.format(data, **formatter_opts)
+        s = sqlparser.format(data, **formatter_opts)
     except SQLParseError as e:
         return _error(f'Failed to format {filename}: {e}')
 

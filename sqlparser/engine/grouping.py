@@ -5,10 +5,10 @@
 # This module is part of python-sqlparse and is released under
 # the BSD License: https://opensource.org/licenses/BSD-3-Clause
 
-from sqlparse import sql
-from sqlparse import tokens as T
-from sqlparse.exceptions import SQLParseError
-from sqlparse.utils import imt, recurse
+from sqlparser import sql
+from sqlparser import tokens as T
+from sqlparser.exceptions import SQLParseError
+from sqlparser.utils import imt, recurse
 
 # Maximum recursion depth for grouping operations to prevent DoS attacks
 # Set to None to disable limit (not recommended for untrusted input)

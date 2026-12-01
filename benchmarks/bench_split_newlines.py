@@ -15,7 +15,7 @@ import sys
 
 from _harness import Vector, main
 
-import sqlparse
+import sqlparser
 
 
 def unclosed_double_quotes(n):
@@ -30,12 +30,12 @@ def unclosed_single_quotes(n):
 
 VECTORS = [
     Vector('unclosed double quotes', unclosed_double_quotes,
-           (5000, 10000, 20000, 40000), sqlparse.format),
+           (5000, 10000, 20000, 40000), sqlparser.format),
     Vector('unclosed single quotes', unclosed_single_quotes,
-           (5000, 10000, 20000, 40000), sqlparse.format),
+           (5000, 10000, 20000, 40000), sqlparser.format),
 ]
 
 if __name__ == '__main__':
     sys.exit(main('newline splitting', VECTORS,
-                  note='GHSA-3r5h-5jcg-gmgg -- sqlparse.format()',
+                  note='GHSA-3r5h-5jcg-gmgg -- sqlparser.format()',
                   argv=sys.argv[1:]))

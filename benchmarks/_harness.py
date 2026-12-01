@@ -31,7 +31,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 
-import sqlparse
+import sqlparser
 
 DEFAULT_TIMEOUT = 30
 
@@ -55,13 +55,13 @@ class Vector:
     :param name: Shown as the table heading.
     :param build: Builds the payload for a given size, ``n -> sql``.
     :param sizes: Sizes to measure, ascending.
-    :param run: Entry point under test, defaults to :func:`sqlparse.parse`.
+    :param run: Entry point under test, defaults to :func:`sqlparser.parse`.
     """
 
     name: str
     build: Callable[[int], str]
     sizes: tuple
-    run: Callable[[str], object] = sqlparse.parse
+    run: Callable[[str], object] = sqlparser.parse
 
 
 class Timeout(Exception):
@@ -91,7 +91,7 @@ def measure(run, sql, timeout=DEFAULT_TIMEOUT):
     t0 = time.perf_counter()
     try:
         run(sql)
-    except sqlparse.exceptions.SQLParseError:
+    except sqlparser.exceptions.SQLParseError:
         status = 'cap'
     except Timeout:
         status = 'timeout'
@@ -161,7 +161,7 @@ def run_vector(vector, timeout=DEFAULT_TIMEOUT):
 
 def _parse_args(argv, title, vectors):
     parser = argparse.ArgumentParser(
-        description=f'sqlparse benchmark: {title}',
+        description=f'sqlparser benchmark: {title}',
         formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument(
         '--sizes', type=lambda s: tuple(int(p) for p in s.split(',')),
@@ -191,7 +191,7 @@ def main(title, vectors, note=None, argv=None):
             print(f'No vector matches {args.vector}.')
             return 2
 
-    print(f'sqlparse benchmark: {title}')
+    print(f'sqlparser benchmark: {title}')
     if note:
         print(note)
     print()

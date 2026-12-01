@@ -17,7 +17,7 @@ test:
 	uv run --group dev --python 3.14 pytest tests/
 
 lint:
-	uv run --group dev ruff check sqlparse/
+	uv run --group dev ruff check sqlparser/
 
 benchmark:
 	@for bench in benchmarks/bench_*.py; do \
@@ -36,11 +36,12 @@ coverage-xml:
 	uv run --group dev coverage xml
 
 clean:
-	$(PYTHON) setup.py clean
+	rm -rf dist/ build/ .coverage*
 	find . -name '*.pyc' -delete
 	find . -name '*~' -delete
 
-release:
+build:
 	@rm -rf dist/
 	uv run python -m build
-	uv run hatch publish
+
+# Releases are published by .github/workflows/publish.yml (PyPI trusted publishing).

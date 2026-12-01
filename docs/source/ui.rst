@@ -9,7 +9,7 @@ User Interfaces
 Pre-commit Hook
 ^^^^^^^^^^^^^^^^
 
-``sqlparse`` can be integrated with `pre-commit <https://pre-commit.com/>`_
+``sqlparser`` can be integrated with `pre-commit <https://pre-commit.com/>`_
 to automatically format SQL files before committing them to version control.
 
 To use it, add the following to your ``.pre-commit-config.yaml``:
@@ -66,6 +66,6 @@ it manually on all files:
    pre-commit run sqlformat --all-files
 
 ``sqlformat.org``
-  A web front-end that exposes the formatting features of :mod:`sqlparse`
+  A web front-end that exposes the formatting features of :mod:`sqlparser`
   online. See https://sqlformat.org/.
 

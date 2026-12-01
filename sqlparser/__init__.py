@@ -11,7 +11,7 @@
 from collections.abc import Generator
 from typing import IO, Any
 
-from sqlparse import cli, engine, filters, formatter, sql, tokens
+from sqlparser import cli, engine, filters, formatter, sql, tokens
 
 __version__ = "0.6.1"
 __all__ = ["cli", "engine", "filters", "formatter", "sql", "tokens"]
@@ -24,7 +24,7 @@ def parse(
 
     :param sql: A string containing one or more SQL statements.
     :param encoding: The encoding of the statement (optional).
-    :returns: A tuple of :class:`~sqlparse.sql.Statement` instances.
+    :returns: A tuple of :class:`~sqlparser.sql.Statement` instances.
     """
     return tuple(parsestream(sql, encoding))
 
@@ -36,7 +36,7 @@ def parsestream(
 
     :param stream: A file-like object.
     :param encoding: The encoding of the stream contents (optional).
-    :returns: A generator of :class:`~sqlparse.sql.Statement` instances.
+    :returns: A generator of :class:`~sqlparser.sql.Statement` instances.
     """
     stack = engine.FilterStack()
     stack.enable_grouping()

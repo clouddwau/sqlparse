@@ -1,11 +1,11 @@
-Extending :mod:`sqlparse`
+Extending :mod:`sqlparser`
 =========================
 
-.. module:: sqlparse
-   :synopsis: Extending parsing capability of sqlparse.
+.. module:: sqlparser
+   :synopsis: Extending parsing capability of sqlparser.
    :no-index:
 
-The :mod:`sqlparse` module uses a sql grammar that was tuned through usage and numerous
+The :mod:`sqlparser` module uses a sql grammar that was tuned through usage and numerous
 PR to fit a broad range of SQL syntaxes, but it cannot cater to every given case since
 some SQL dialects have adopted conflicting meanings of certain keywords. Sqlparse
 therefore exposes a mechanism to configure the fundamental keywords and regular
@@ -20,18 +20,18 @@ Configuring the Lexer
 
 The lexer is a singleton class that breaks down the stream of characters into language
 tokens. It does this by using a sequence of regular expressions and keywords that are
-listed in the file ``sqlparse.keywords``. Instead of applying these fixed grammar
+listed in the file ``sqlparser.keywords``. Instead of applying these fixed grammar
 definitions directly, the lexer is default initialized in its method called
 ``default_initialization()``. As an api user, you can adapt the Lexer configuration by
 applying your own configuration logic. To do so, start out by clearing previous
 configurations with ``.clear()``, then apply the SQL list with
 ``.set_SQL_REGEX(SQL_REGEX)``, and apply keyword lists with ``.add_keywords(KEYWORDS)``.
 
-You can do so by re-using the expressions in ``sqlparse.keywords`` (see example below),
+You can do so by re-using the expressions in ``sqlparser.keywords`` (see example below),
 leaving parts out, or by making up your own master list.
 
 See the expected types of the arguments by inspecting their structure in
-``sqlparse.keywords``.
+``sqlparser.keywords``.
 
 .. important::
 
@@ -47,9 +47,9 @@ a keyword to the lexer:
 
     import re
 
-    import sqlparse
-    from sqlparse import keywords
-    from sqlparse.lexer import Lexer
+    import sqlparser
+    from sqlparser import keywords
+    from sqlparser.lexer import Lexer
 
     # get the lexer singleton object to configure it
     lex = Lexer.get_default_instance()
@@ -59,7 +59,7 @@ a keyword to the lexer:
     # to make the lexer functional again.
     lex.clear()
 
-    my_regex = (r"ZORDER\s+BY\b", sqlparse.tokens.Keyword)
+    my_regex = (r"ZORDER\s+BY\b", sqlparser.tokens.Keyword)
 
     # slice the default SQL_REGEX to inject the custom object
     lex.set_SQL_REGEX(
@@ -80,7 +80,7 @@ a keyword to the lexer:
     lex.add_keywords(keywords.KEYWORDS)
 
     # add a custom keyword dictionary
-    lex.add_keywords({'BAR': sqlparse.tokens.Keyword})
+    lex.add_keywords({'BAR': sqlparser.tokens.Keyword})
 
     # no configuration is passed here. The lexer is used as a singleton.
-    sqlparse.parse("select * from foo zorder by bar;")
+    sqlparser.parse("select * from foo zorder by bar;")

@@ -9,8 +9,8 @@
 
 import re
 
-from sqlparse import tokens as T
-from sqlparse.utils import imt, remove_quotes
+from sqlparser import tokens as T
+from sqlparser.utils import imt, remove_quotes
 
 
 class NameAliasMixin:
@@ -100,7 +100,7 @@ class Token:
     def match(self, ttype, values, regex=False):
         """Checks whether the token matches the given arguments.
 
-        *ttype* is a token type as defined in `sqlparse.tokens`. If it does
+        *ttype* is a token type as defined in `sqlparser.tokens`. If it does
         not match, ``False`` is returned.
         *values* is a list of possible values for this token. For match to be
         considered valid, the token value needs to be in this list. For tokens
@@ -480,7 +480,7 @@ class Identifier(NameAliasMixin, TokenList):
 
 
 class IdentifierList(TokenList):
-    """A list of :class:`~sqlparse.sql.Identifier`\'s."""
+    """A list of :class:`~sqlparser.sql.Identifier`\'s."""
 
     def get_identifiers(self):
         """Returns the identifiers.
