@@ -1,0 +1,901 @@
+{
+ "sqlparser": "0.7.0.dev0 (profiles 0.1.0)",
+ "units": {
+  "etl/adf-mapping-dataflow/derive-aggregate-sink#query": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/adf/concat-query-sproc-child#source-query": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/adf/copy-incremental-pre-script#pre-copy": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/adf/copy-incremental-pre-script#source-query": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/adf/lookup-foreach-script#lookup": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/adf/lookup-foreach-script#script": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "etl/datastage/dsx-connector-sql#source": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/informatica-idmc/mapping-overrides-pre-post-sql#lookup": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/informatica-idmc/mapping-overrides-pre-post-sql#post-sql": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/informatica-idmc/mapping-overrides-pre-post-sql#pre-sql": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/informatica-idmc/mapping-overrides-pre-post-sql#source": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/informatica-powercenter/sq-override-lookup-pre-sql#lookup": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/informatica-powercenter/sq-override-lookup-pre-sql#pre-sql": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/informatica-powercenter/sq-override-lookup-pre-sql#sq-query": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/matillion/orchestration-and-transformation#check": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/matillion/orchestration-and-transformation#input": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/matillion/orchestration-and-transformation#truncate": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/ssis/dataflow-source-lookup-destination#lookup": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/ssis/dataflow-source-lookup-destination#source": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/ssis/dataflow-source-lookup-destination#truncate": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/ssis/execute-sql-go-parameters#refresh": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "etl/synapse-pipelines/sqlscript-and-pool-sproc#script": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/azure-sql/cross-apply-openjson": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/azure-sql/update-from-join": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/azure-sql/view-cte-window": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/bigquery/backslash-escapes": {
+   "lexical": [
+    4,
+    4
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    0,
+    1
+   ]
+  },
+  "sql/bigquery/ctas-backtick-project": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    0,
+    1
+   ]
+  },
+  "sql/bigquery/declare-execute-immediate": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    3,
+    0,
+    0
+   ],
+   "types": [
+    3,
+    3
+   ]
+  },
+  "sql/bigquery/unnest-wildcard-tables": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/databricks/ctas-delta-replace": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    0,
+    1
+   ]
+  },
+  "sql/databricks/insert-overwrite-time-travel": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/databricks/view-qualify-backticks": {
+   "lexical": [
+    1,
+    1
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    0,
+    1
+   ]
+  },
+  "sql/fabric-warehouse/copy-into-onelake": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/fabric-warehouse/cross-database-ctas": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/oracle/insert-all-q-quote": {
+   "lexical": [
+    1,
+    1
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/oracle/plsql-block-slash": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/redshift/copy-from-s3": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/redshift/spectrum-super-navigation": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/redshift/unload-query-to-s3": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/snowflake/copy-into-from-stage": {
+   "lexical": [
+    0,
+    1
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    2
+   ]
+  },
+  "sql/snowflake/lateral-flatten-variant": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/snowflake/merge-qualify-dedupe": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/synapse-dedicated/copy-into-from-lake": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/synapse-dedicated/ctas-hash-distribution": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    3,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    3
+   ]
+  },
+  "sql/synapse-serverless/cetas-external-objects": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    3,
+    0,
+    0
+   ],
+   "types": [
+    3,
+    3
+   ]
+  },
+  "sql/synapse-serverless/openrowset-csv-with-schema": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/synapse-serverless/openrowset-view-filepath": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/teradata-bteq/dot-commands-export": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    11,
+    0,
+    0
+   ],
+   "types": [
+    10,
+    11
+   ]
+  },
+  "sql/teradata/multiset-copy-definition": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/teradata/volatile-table-short-keywords": {
+   "lexical": [
+    2,
+    2
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    2
+   ]
+  },
+  "sql/tsql/backslash-in-string": {
+   "lexical": [
+    3,
+    3
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/tsql/delete-output-into": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/tsql/dynamic-sql-sp-executesql": {
+   "lexical": [
+    2,
+    2
+   ],
+   "ok": true,
+   "split": [
+    3,
+    0,
+    0
+   ],
+   "types": [
+    3,
+    3
+   ]
+  },
+  "sql/tsql/go-batches-temp-table": {
+   "lexical": [
+    3,
+    3
+   ],
+   "ok": true,
+   "split": [
+    3,
+    0,
+    0
+   ],
+   "types": [
+    3,
+    3
+   ]
+  },
+  "sql/tsql/insert-select-no-semicolons": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/tsql/merge-scd1": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  }
+ }
+}
