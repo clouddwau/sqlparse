@@ -1,0 +1,58 @@
+# Runs sqlparser over the ETLAtlas corpus (https://github.com/clouddwau/ETLAtlas).
+#
+# On pushes and pull requests it blocks any change that makes a corpus case
+# worse than the committed baseline or than sqlparse 0.6.1. ETLAtlas is pinned
+# to ETLATLAS_REF so the corpus only changes when the baseline does: bump both
+# together (scripts/etlatlas_gate.py --update).
+#
+# The nightly run uses the latest ETLAtlas and only reports, to show new gaps.
+
+name: ETLAtlas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  ETLATLAS_REF: ETLATLAS_PINNED_REF
+  ETLATLAS_NIGHTLY_REF: main
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: clouddwau/ETLAtlas
+          ref: ${{ github.event_name == 'schedule' && env.ETLATLAS_NIGHTLY_REF || env.ETLATLAS_REF }}
+          path: etlatlas
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install ETLAtlas and this checkout of sqlparser
+        run: |
+          uv sync --project etlatlas --extra bench
+          uv pip install --python etlatlas/.venv -e .
+      - name: Bench sqlparse 0.6.1 and sqlparser
+        run: |
+          uv run --project etlatlas etlatlas bench --runner sqlparse --out bench-results
+          uv run --project etlatlas etlatlas bench --runner sqlparser --out bench-results
+      - name: Gate
+        continue-on-error: ${{ github.event_name == 'schedule' }}
+        run: python scripts/etlatlas_gate.py bench-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: etlatlas-results
+          path: bench-results/

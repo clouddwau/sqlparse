@@ -33,6 +33,14 @@ This project uses `uv` for dependency and environment management. Common command
 - Each script exits non-zero if a measured code path grows super-linearly.
   See `benchmarks/README.md` for the options and for adding a benchmark.
 
+### ETLAtlas gate
+- CI (`.github/workflows/etlatlas.yml`) benches sqlparse 0.6.1 and this checkout on the ETLAtlas corpus and runs `scripts/etlatlas_gate.py`, which fails if any corpus unit gets worse than `tests/etlatlas/baseline.json` or than sqlparse 0.6.1, and lists the remaining gaps.
+- Locally, with ETLAtlas checked out next to this repo:
+  `uv sync --project ../ETLAtlas --extra bench && uv pip install --python ../ETLAtlas/.venv -e .`, then
+  `uv run --project ../ETLAtlas etlatlas bench --runner sqlparse --out bench-results` (same for `--runner sqlparser`) and
+  `python scripts/etlatlas_gate.py bench-results`.
+- After an improvement, or when bumping `ETLATLAS_REF`, refresh the baseline with `--update` and commit it.
+
 ### Coverage
 - `make coverage` (runs tests with coverage and shows report)
 - `make coverage-xml` (generates XML coverage report)
