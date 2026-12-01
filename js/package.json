@@ -1,0 +1,39 @@
+{
+  "name": "@clouddwau/sqlparser",
+  "version": "0.7.0-dev.0",
+  "description": "sqlparser (the clouddwau fork of python-sqlparse) for JavaScript and TypeScript, running the Python package in Pyodide",
+  "license": "BSD-3-Clause",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/clouddwau/sqlparse.git",
+    "directory": "js"
+  },
+  "keywords": ["sql", "parser", "formatter", "splitter", "lineage", "pyodide"],
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./wheels/sqlparser.whl": "./wheels/sqlparser.whl"
+  },
+  "files": ["dist", "wheels"],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:wheel": "node scripts/build-wheel.mjs",
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test \"test/*.test.mjs\"",
+    "prepack": "npm run build:wheel && npm run build"
+  },
+  "dependencies": {
+    "pyodide": "314.0.8"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}

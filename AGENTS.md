@@ -53,6 +53,11 @@ This project uses `uv` for dependency and environment management. Common command
   `python scripts/etlatlas_gate.py bench-results`.
 - After an improvement, or when bumping `ETLATLAS_REF`, refresh the baseline with `--update` and commit it.
 
+### JavaScript package
+- `js/` is the npm package `@clouddwau/sqlparser`: `src/index.ts` loads Pyodide, unpacks the wheel (`js/wheels/sqlparser.whl`, built by `npm run build:wheel`) and calls `sqlparser.serialize.call`, a JSON-in, JSON-out bridge. Keep all parsing logic in Python; the TypeScript side only maps options and types.
+- In `js/`: `npm install`, `npm run build:wheel`, `npm run build`, `npm test`. Rebuild the wheel after changing Python code. CI: `.github/workflows/js.yml`.
+- A new option for `split`, `parse` or `format` needs its camelCase name in `serialize._SPLIT` / `_COMMON` / `_FORMAT` and in the TypeScript option types.
+
 ### Coverage
 - `make coverage` (runs tests with coverage and shows report)
 - `make coverage-xml` (generates XML coverage report)

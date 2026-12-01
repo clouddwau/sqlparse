@@ -67,6 +67,14 @@ Enhancements
   the ``reindent`` filter linear on long ``CASE`` expressions and
   identifier lists (sqlparse PR #851), and the line-length measure in
   ``reindent`` no longer copies the tokens before the current one.
+* New ``sqlparser.serialize``: parse trees as plain dicts with offsets into
+  the input (in code points or UTF-16 code units), for JSON and other
+  languages, and ``call()``, a JSON-in, JSON-out entry point for ``split``,
+  ``parse`` and ``format``.
+* New JavaScript and TypeScript package ``@clouddwau/sqlparser`` in ``js/``:
+  it runs this package in Pyodide, with the wheel bundled, and has typed
+  ``split``, ``parse`` and ``format`` for Node and browsers. Not published
+  to npm yet.
 
 Internal
 

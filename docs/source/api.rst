@@ -87,6 +87,47 @@ dialect, and :class:`sqlparser.engine.StatementSplitter` takes a dialect
 too.
 
 
+.. _serialize:
+
+Parse Trees as JSON
+-------------------
+
+:mod:`sqlparser.serialize` turns parse trees into plain dicts, for JSON and
+other languages:
+
+.. code-block:: python
+
+   >>> from sqlparser import serialize
+   >>> d = serialize.to_dict(sqlparser.parse('SELECT a AS b FROM t')[0])
+   >>> d['class'], d['type'], d['start'], d['end']
+   ('Statement', 'SELECT', 0, 20)
+   >>> d['tokens'][0]
+   {'ttype': 'Keyword.DML', 'value': 'SELECT', 'start': 0, 'end': 6}
+
+A leaf token has ``ttype``, ``value``, ``start`` and ``end``. A group has
+``class`` (``Identifier``, ``Where``, ...), ``start``, ``end`` and
+``tokens``; its text is the input from ``start`` to ``end``. A statement
+also has ``type``. :func:`~sqlparser.serialize.statements_to_dicts` gives
+offsets into the whole input for consecutive statements. With
+``unit='utf16'`` offsets count UTF-16 code units, as JavaScript does.
+
+.. autofunction:: sqlparser.serialize.to_dict
+
+.. autofunction:: sqlparser.serialize.statements_to_dicts
+
+.. autofunction:: sqlparser.serialize.call
+
+
+JavaScript and TypeScript
+-------------------------
+
+The ``js/`` directory of the repository holds ``@clouddwau/sqlparser``, an
+npm package that runs this package in `Pyodide <https://pyodide.org>`_. It
+has ``split``, ``parse`` (the dicts above, with UTF-16 offsets) and
+``format``, with camelCase option names, and works in Node and browsers.
+See ``js/README.md``. It is not published to npm yet.
+
+
 .. _formatting:
 
 Formatting of SQL Statements

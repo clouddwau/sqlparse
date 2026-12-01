@@ -42,6 +42,10 @@ sqlparser-format = "sqlparser.__main__:main"
 [tool.hatch.build.targets.wheel]
 packages = ["sqlparser"]
 
+[tool.hatch.build.targets.sdist]
+# The npm package (js/) is built and shipped separately.
+exclude = ["/js"]
+
 [project.optional-dependencies]
 dev = [
     "build",
