@@ -50,7 +50,8 @@ class FilterStack:
             for filter_ in self.preprocess:
                 stream = filter_.process(stream)
 
-            stream = StatementSplitter().process(stream)
+            stream = StatementSplitter(
+                getattr(self.lexer, 'split_rules', None)).process(stream)
 
             # Output: Stream processed Statements
             for stmt in stream:

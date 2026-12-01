@@ -46,6 +46,46 @@ The settings come from ETLAtlas dialect profiles bundled with the package.
 Anything a profile does not record keeps the default behaviour.
 ``dialect=None`` (the default) behaves like sqlparse 0.6.1.
 
+A dialect also changes where statements end:
+
+* **Batch separators.** ``GO`` (T-SQL family) or ``/`` (Oracle) alone on its
+  line, optionally followed by a count (``GO 2``) or a comment, ends the
+  statement before it and is returned as a statement of its own. Elsewhere
+  it is an ordinary token. Without a dialect, sqlparse 0.6.1's rule applies:
+  ``GO`` anywhere ends the statement that contains it.
+* **Batch statements** run to the next separator, or to the end of the
+  input, whatever they contain: T-SQL ``CREATE``/``ALTER``
+  ``PROCEDURE``, ``FUNCTION`` and ``TRIGGER``, and Oracle anonymous blocks
+  (``DECLARE``/``BEGIN``) and ``CREATE [OR REPLACE]`` procedures, functions,
+  packages, triggers and types, as SQL*Plus reads them.
+* **Line commands.** In ``teradata-bteq`` a line that starts with ``.`` is
+  a dot-command: a statement of its own that ends with its line.
+* **Statements without terminators.** T-SQL does not require ``;``. A
+  statement also ends before a keyword that starts the next one
+  (``SELECT``, ``INSERT``, ``UPDATE``, ``DELETE``, ``MERGE``, ``DECLARE``,
+  ``SET``, ``EXEC``, ``IF``, ``BEGIN``, ``CREATE``, ``DROP``, ...), unless
+  the keyword continues it: the query of an ``INSERT``, ``UNION ALL
+  SELECT``, the statement after ``WITH ... AS (...)``, the body of ``IF``
+  and ``ELSE``, ``SET`` in an ``UPDATE``, ``MERGE ... THEN UPDATE``,
+  ``ALTER TABLE ... ALTER COLUMN``, ``DROP TABLE IF EXISTS`` and the like.
+  Statements inside ``BEGIN ... END`` stay together.
+* **Blocks.** Inside ``BEGIN ... END``, ``IF``, ``LOOP``, ``FOR`` and
+  ``WHILE`` open a nested block only where the dialect closes it with
+  ``END IF``, ``END LOOP``, ... (not in T-SQL).
+
+.. code-block:: python
+
+   >>> sqlparser.split("TRUNCATE TABLE stg\nINSERT INTO stg SELECT * FROM src\nGO\n", dialect="tsql")
+   ['TRUNCATE TABLE stg', 'INSERT INTO stg SELECT * FROM src', 'GO']
+
+Separators and line commands are returned so that no text is lost; skip
+them by their text if you don't need them. Whitespace and a comment after
+the end of a statement on the same line stay with it, as after a ``;``.
+
+:func:`sqlparser.dialects.split_rules` returns these settings for a
+dialect, and :class:`sqlparser.engine.StatementSplitter` takes a dialect
+too.
+
 
 .. _formatting:
 

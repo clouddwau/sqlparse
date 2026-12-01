@@ -53,6 +53,9 @@
           "BEGIN CATCH/END CATCH",
           "BEGIN TRANSACTION/COMMIT"
         ],
+        "batch_statements": [
+          "CREATE|ALTER [OR ALTER] PROC|PROCEDURE|FUNCTION|TRIGGER"
+        ],
         "identifier_case": "insensitive",
         "extra_keywords": [
           "APPLY",
@@ -117,7 +120,7 @@
         "temp_table_prefixes": [],
         "terminator": {
           "char": ";",
-          "required": false
+          "required": true
         },
         "batch_separator": null,
         "block_delimiters": [
@@ -125,7 +128,9 @@
           "IF/END IF",
           "WHILE/END WHILE",
           "LOOP/END LOOP",
-          "REPEAT/END REPEAT"
+          "REPEAT/END REPEAT",
+          "FOR/END FOR",
+          "CASE/END CASE"
         ],
         "identifier_case": "sensitive",
         "extra_keywords": [
@@ -186,11 +191,17 @@
         "temp_table_prefixes": [],
         "terminator": {
           "char": ";",
-          "required": false
+          "required": true
         },
         "batch_separator": null,
         "block_delimiters": [
-          "BEGIN/END"
+          "BEGIN/END",
+          "IF/END IF",
+          "WHILE/END WHILE",
+          "LOOP/END LOOP",
+          "REPEAT/END REPEAT",
+          "FOR/END FOR",
+          "CASE/END CASE"
         ],
         "identifier_case": "insensitive",
         "extra_keywords": [
@@ -267,6 +278,9 @@
           "BEGIN CATCH/END CATCH",
           "BEGIN TRANSACTION/COMMIT"
         ],
+        "batch_statements": [
+          "CREATE|ALTER [OR ALTER] PROC|PROCEDURE|FUNCTION|TRIGGER"
+        ],
         "identifier_case": "insensitive",
         "extra_keywords": [
           "APPLY",
@@ -328,14 +342,22 @@
         ],
         "terminator": {
           "char": ";",
-          "required": false
+          "required": true
         },
         "batch_separator": "/",
         "block_delimiters": [
           "DECLARE/BEGIN/END",
           "BEGIN/END",
           "CREATE PACKAGE/END",
-          "CREATE PACKAGE BODY/END"
+          "CREATE PACKAGE BODY/END",
+          "IF/END IF",
+          "LOOP/END LOOP",
+          "CASE/END CASE"
+        ],
+        "batch_statements": [
+          "DECLARE",
+          "BEGIN",
+          "CREATE [OR REPLACE] [EDITIONABLE|NONEDITIONABLE] PROCEDURE|FUNCTION|PACKAGE|TRIGGER|TYPE"
         ],
         "identifier_case": "upper",
         "extra_keywords": [
@@ -389,7 +411,7 @@
         "temp_table_prefixes": [],
         "terminator": {
           "char": ";",
-          "required": false
+          "required": true
         },
         "batch_separator": null,
         "block_delimiters": [
@@ -459,11 +481,17 @@
         "temp_table_prefixes": [],
         "terminator": {
           "char": ";",
-          "required": false
+          "required": true
         },
         "batch_separator": null,
         "block_delimiters": [
           "BEGIN/END",
+          "IF/END IF",
+          "WHILE/END WHILE",
+          "LOOP/END LOOP",
+          "REPEAT/END REPEAT",
+          "FOR/END FOR",
+          "CASE/END CASE",
           "$$/$$"
         ],
         "identifier_case": "upper",
@@ -538,6 +566,9 @@
           "BEGIN TRY/END TRY",
           "BEGIN CATCH/END CATCH",
           "BEGIN TRANSACTION/COMMIT"
+        ],
+        "batch_statements": [
+          "CREATE|ALTER [OR ALTER] PROC|PROCEDURE|FUNCTION|TRIGGER"
         ],
         "identifier_case": "insensitive",
         "extra_keywords": [
@@ -619,6 +650,9 @@
           "BEGIN CATCH/END CATCH",
           "BEGIN TRANSACTION/COMMIT"
         ],
+        "batch_statements": [
+          "CREATE|ALTER [OR ALTER] PROC|PROCEDURE|FUNCTION|TRIGGER"
+        ],
         "identifier_case": "insensitive",
         "extra_keywords": [
           "APPLY",
@@ -679,11 +713,17 @@
         ],
         "terminator": {
           "char": ";",
-          "required": false
+          "required": true
         },
         "batch_separator": null,
         "block_delimiters": [
-          "BEGIN/END"
+          "BEGIN/END",
+          "IF/END IF",
+          "WHILE/END WHILE",
+          "LOOP/END LOOP",
+          "REPEAT/END REPEAT",
+          "FOR/END FOR",
+          "CASE/END CASE"
         ],
         "identifier_case": "insensitive",
         "extra_keywords": [
@@ -741,7 +781,13 @@
         },
         "batch_separator": null,
         "block_delimiters": [
-          "BEGIN/END"
+          "BEGIN/END",
+          "IF/END IF",
+          "WHILE/END WHILE",
+          "LOOP/END LOOP",
+          "REPEAT/END REPEAT",
+          "FOR/END FOR",
+          "CASE/END CASE"
         ],
         "identifier_case": "insensitive",
         "extra_keywords": [
@@ -775,6 +821,9 @@
           ".REMARK",
           ".RUN",
           ".SET"
+        ],
+        "line_commands": [
+          "."
         ]
       }
     },
@@ -827,6 +876,9 @@
           "BEGIN TRY/END TRY",
           "BEGIN CATCH/END CATCH",
           "BEGIN TRANSACTION/COMMIT"
+        ],
+        "batch_statements": [
+          "CREATE|ALTER [OR ALTER] PROC|PROCEDURE|FUNCTION|TRIGGER"
         ],
         "identifier_case": "insensitive",
         "extra_keywords": [

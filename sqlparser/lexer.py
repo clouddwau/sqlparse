@@ -87,6 +87,7 @@ class Lexer:
         self.set_SQL_REGEX(dialects.sql_regex(dialect))
         self.add_keywords(dialects.extra_keywords(dialect))
         self.dialect = dialects.get(dialect)
+        self.split_rules = dialects.split_rules(dialect)
 
     def default_initialization(self):
         """Initialize the lexer with default dictionaries.
@@ -112,6 +113,7 @@ class Lexer:
         self._keywords = []
         self._stateful = False
         self.dialect = None
+        self.split_rules = None
 
     def set_SQL_REGEX(self, SQL_REGEX):
         """Set the list of regex that will parse the SQL."""

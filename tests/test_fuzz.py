@@ -32,6 +32,10 @@ FRAGMENTS = [
     'DELETE', 'MERGE', 'CREATE TABLE', 'CREATE OR REPLACE VIEW', 'DROP',
     'BEGIN', 'COMMIT', 'IF', 'FOR', 'LOOP', 'DECLARE', 'GO', 'OVER',
     'PARTITION BY', 'ASC', 'DESC', 'DISTINCT', 'EXISTS', 'CAST', 'COUNT',
+    # statement starts and ends (dialect splitting)
+    'GO 2', '\nGO\n', '\n/\n', '\n.X ', 'CREATE PROCEDURE', 'PROC',
+    'OR ALTER', 'TRUNCATE', 'EXEC', 'DENY', 'RAISERROR', 'RENAME', 'TRAN',
+    'TRY', 'CATCH', 'ELSE', 'THEN', 'REFERENCES', 'ROWS', 'FETCH',
     # names, numbers, literals
     't', 'a', 'b.c', 'x1', '*', 'a.*', '1', '1.5', '1e3', '.5', '0x1F',
     "'s'", "''", '"q"', '`b`', '[n]', "N'u'", "E'e'", "q'[o]'", "r'r'",

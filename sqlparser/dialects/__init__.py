@@ -20,6 +20,7 @@ import json
 import re
 from functools import lru_cache
 from importlib import resources
+from typing import NamedTuple
 
 from sqlparser import keywords, tokens
 
@@ -298,3 +299,68 @@ def extra_keywords(dialect):
     """The profile's extra keywords as a keyword dict (single words only)."""
     words = get(dialect)['lexical'].get('extra_keywords') or []
     return {w.upper(): tokens.Keyword for w in words if ' ' not in w}
+
+
+# --- statement splitting -----------------------------------------------------
+
+class SplitRules(NamedTuple):
+    """How a dialect's statements end (see :func:`split_rules`)."""
+
+    #: The batch separator in upper case (``'GO'``, ``'/'``), or None.
+    separator: str | None
+    #: True if statements may be separated by whitespace alone.
+    no_terminator: bool
+    #: Statements that run to the separator: for each, every sequence of
+    #: leading words it can start with, a word given as its alternatives.
+    batch_statements: tuple
+    #: Prefixes of one-line client commands, such as ``'.'`` in BTEQ.
+    line_commands: tuple
+    #: Words X whose blocks close with END X (IF, LOOP, ...), or None if the
+    #: profile doesn't record its blocks.
+    nested_blocks: frozenset | None
+
+
+def _word_sequences(pattern):
+    """'CREATE [OR REPLACE] PROC|PROCEDURE' -> each sequence of word sets it
+    allows: with and without each part in brackets."""
+    seqs = [()]
+    for part in re.findall(r'\[[^\]]*\]|[^\s\[\]]+', pattern.upper()):
+        if part.startswith('['):
+            words = tuple(frozenset(w.split('|')) for w in part[1:-1].split())
+            seqs = [s + extra for s in seqs for extra in ((), words)]
+        else:
+            seqs = [s + (frozenset(part.split('|')),) for s in seqs]
+    return seqs
+
+
+@lru_cache(maxsize=64)
+def _split_rules(key):
+    lex = json.loads(key)
+    terminator = lex.get('terminator') or {}
+    separator = lex.get('batch_separator')
+    blocks = lex.get('block_delimiters')
+    nested = None
+    if blocks is not None:
+        nested = set()
+        for block in blocks:
+            parts = [p.strip().upper() for p in block.split('/')]
+            if len(parts) == 2 and parts[1] == f'END {parts[0]}':
+                nested.add(parts[0])
+        nested = frozenset(nested)
+    return SplitRules(
+        separator=separator.upper() if separator else None,
+        no_terminator=terminator.get('required') is False,
+        batch_statements=tuple(
+            seq for p in lex.get('batch_statements') or ()
+            for seq in _word_sequences(p)),
+        line_commands=tuple(lex.get('line_commands') or ()),
+        nested_blocks=nested,
+    )
+
+
+def split_rules(dialect):
+    """Return the :class:`SplitRules` of `dialect`, from its profile's
+    ``terminator``, ``batch_separator``, ``batch_statements``,
+    ``line_commands`` and ``block_delimiters``.
+    """
+    return _split_rules(cache_key(dialect))
