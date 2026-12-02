@@ -95,6 +95,21 @@ Bug Fixes
   function without ``OVER`` (sqlparse PR #866).
 * ``reindent`` and ``reindent_aligned`` no longer hit the recursion limit on
   long chains of ``BETWEEN ... AND`` (sqlparse PR #873).
+* ``split()`` and ``parse()``, with or without a dialect:
+
+  * ``END  IF``, ``END LOOP`` and the other closing keywords now close their
+    block when the two words are separated by more than one space, a tab or
+    a line break. Before, the rest of the script was swallowed into the
+    block (sqlparse PR #936).
+  * A comment right after an operator, as in ``'a' ||--note``, is now lexed
+    as a comment. Before, the operator took the ``--`` and a ``;`` in the
+    comment's text ended the statement (sqlparse PR #916). Minor token
+    change: an unclosed ``+/*`` now lexes as ``+`` and ``/`` instead of
+    ``+/``.
+  * ``BEGIN READ WRITE``, ``BEGIN READ ONLY`` and ``BEGIN ISOLATION LEVEL
+    ...`` start a transaction, not a block, so the statements after them are
+    split again. This also applied with ``dialect="redshift"`` (sqlparse PR
+    #844).
 
 
 Release 0.6.1 (Nov 01, 2026)

@@ -84,7 +84,8 @@ def _lookahead(stream):
 class StatementSplitter:
     """Filter that split stream at individual statements
 
-    Without a dialect it splits as sqlparse 0.6.1 does. With one (an
+    Without a dialect it splits as sqlparse 0.6.1 does, apart from the bug
+    fixes listed in the CHANGELOG. With one (an
     ETLAtlas dialect id, a profile dict or
     :class:`sqlparser.dialects.SplitRules`), it follows the profile:
 
@@ -219,8 +220,9 @@ class StatementSplitter:
         elif ttype not in T.Keyword:  # if normal token return
             return 0
 
-        # Everything after here is ttype = T.Keyword
-        unified = value.upper()
+        # Everything after here is ttype = T.Keyword. The lexer keeps the
+        # whitespace inside multi-word keywords ("END  IF", "END\nLOOP").
+        unified = ' '.join(value.upper().split())
 
         # DDL Create though can contain more words such as "or replace"
         if ttype is T.Keyword.DDL and unified.startswith('CREATE'):
@@ -245,12 +247,15 @@ class StatementSplitter:
                 return 1
 
         # Issue826: If we see a transaction keyword after BEGIN,
-        # it's a transaction statement, not a block.
+        # it's a transaction statement, not a block. READ and ISOLATION
+        # start a transaction mode (BEGIN READ WRITE, BEGIN ISOLATION
+        # LEVEL ..., Redshift and PostgreSQL; sqlparse PR #844).
         if self._seen_begin and \
                 (ttype is T.Keyword or ttype is T.Name) and \
                 unified in ('TRANSACTION', 'WORK', 'TRAN',
                             'DISTRIBUTED', 'DEFERRED',
-                            'IMMEDIATE', 'EXCLUSIVE'):
+                            'IMMEDIATE', 'EXCLUSIVE',
+                            'READ', 'ISOLATION'):
             self._seen_begin = False
             if self._block_stack and self._block_stack[-1] == 'BEGIN':
                 self._block_stack.pop()
