@@ -198,9 +198,12 @@ SQL_REGEX = [
     (r'\w[$#\w]*', PROCESS_AS_KEYWORD),
     (r'[;:()\[\],\.]', tokens.Punctuation),
     # JSON operators
-    (r'(\->>?|#>>?|@>|<@|\?\|?|\?&|\-|#\-)', tokens.Operator),
+    (r'(\->>?|#>>?|@>|<@|\?\|?|\?&|\-|#\-(?!-))', tokens.Operator),
     (r'[<>=~!]+', tokens.Operator.Comparison),
-    (r'[+/@#%^&|^-]+', tokens.Operator),
+    # An operator stops before a comment opener, so "a ||--note" is "||"
+    # and a comment (sqlparse PR #916). The first character is always
+    # taken, so an unterminated "/*" is still a "/" operator.
+    (r'[+/@#%^&|^-](?:(?!--|# |/\*)[+/@#%^&|^-])*', tokens.Operator),
 ]
 
 KEYWORDS = {

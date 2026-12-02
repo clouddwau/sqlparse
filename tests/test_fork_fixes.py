@@ -91,3 +91,96 @@ def test_long_between_chain_formats(monkeypatch, option):
         _recursive_reference(where, (T.Keyword, ('AND', 'BETWEEN'), True))
     out = sqlparser.format(text, **{option: True})
     assert out.count('BETWEEN') == 1500
+
+
+# --- statement splitting -----------------------------------------------------
+
+@pytest.mark.parametrize('dialect', [None, 'bigquery'])
+@pytest.mark.parametrize('prefix', ['', 'CREATE PROCEDURE p() '])
+@pytest.mark.parametrize('gap', [' ', '  ', '\t', '\n', ' \r\n '])
+@pytest.mark.parametrize('opening, closing', [
+    ('IF a THEN', 'IF'),
+    ('FOR r IN (SELECT 1) DO', 'FOR'),
+    ('WHILE a DO', 'WHILE'),
+    ('LOOP', 'LOOP'),
+    ('CASE WHEN a THEN', 'CASE'),
+])
+def test_split_closing_keyword_with_extra_whitespace(dialect, prefix, gap,
+                                                     opening, closing):
+    # sqlparse PR #936: "END  IF" lexes as one keyword with both spaces in
+    # it, so it did not close the IF and the rest of the script became part
+    # of the block.
+    block = (f'{prefix}BEGIN\n'
+             f'  {opening}\n'
+             "    SELECT 'END  IF';\n"
+             f'  END{gap}{closing};\n'
+             'END;')
+    text = block + '\nSELECT 2;\nSELECT 3;'
+    assert sqlparser.split(text, dialect=dialect) == [
+        block, 'SELECT 2;', 'SELECT 3;']
+
+
+@pytest.mark.parametrize('dialect', [None, 'oracle', 'snowflake'])
+@pytest.mark.parametrize('operator', ['||', '+', '-', '*', '/'])
+@pytest.mark.parametrize('comment', ['--note; more', '-- note; more'])
+def test_split_comment_right_after_operator(dialect, operator, comment):
+    # sqlparse PR #916: the operator regex took the "--" too, so the
+    # comment's text was lexed as SQL and its ";" ended the statement.
+    first = f"SELECT 'a' {operator}{comment}\n'b';"
+    assert sqlparser.split(first + '\nSELECT 2;', dialect=dialect) == [
+        first, 'SELECT 2;']
+
+
+@pytest.mark.parametrize('text, operator, ctype', [
+    ('select 1 ||--note\r\n2', '||', T.Comment.Single),
+    ('select 1 ||-- note\n2', '||', T.Comment.Single),
+    ('select 1 +-- note\n2', '+', T.Comment.Single),
+    ('select 1 +# note\r2', '+', T.Comment.Single),
+    ('select 1 +/* note */2', '+', T.Comment.Multiline),
+    ('select 1 #--note\n2', '#', T.Comment.Single),
+    ('select 1+--+ hint\n2', '+', T.Comment.Single.Hint),
+    ('select 1+# + hint\n2', '+', T.Comment.Single.Hint),
+    ('select 1+/*+ hint */2', '+', T.Comment.Multiline.Hint),
+])
+def test_comment_right_after_operator_tokens(text, operator, ctype):
+    toks = [(t.ttype, t.value) for t in sqlparser.parse(text)[0].flatten()]
+    assert (T.Operator, operator) in toks
+    assert any(tt is ctype for tt, _ in toks)
+
+
+@pytest.mark.parametrize('text, operator', [
+    ('select a ||| b', '|||'),
+    ('select a +- 1', '+-'),
+    ('select a #- b', '#-'),
+    ('select a / * b', '/'),  # not a comment: a space between / and *
+    # An unclosed "/*" is not a comment; "+" stops before it, and the "/"
+    # is an operator of its own (0.6.1 lexed "+/").
+    ('select 1 +/* never closed', '/'),
+])
+def test_operators_without_comments_unchanged(text, operator):
+    toks = [(t.ttype, t.value) for t in sqlparser.parse(text)[0].flatten()]
+    assert (T.Operator, operator) in toks
+
+
+@pytest.mark.parametrize('dialect', [None, 'redshift'])
+@pytest.mark.parametrize('begin', [
+    'BEGIN READ WRITE;',
+    'BEGIN READ ONLY;',
+    'BEGIN ISOLATION LEVEL SERIALIZABLE;',
+    'BEGIN ISOLATION LEVEL SERIALIZABLE READ ONLY;',
+    'begin\n  read write;',
+])
+def test_split_begin_with_transaction_mode(dialect, begin):
+    # sqlparse PR #844: BEGIN followed by a transaction mode opened a block,
+    # so the statements after it were swallowed.
+    text = f'{begin}\nDELETE FROM t WHERE a = 1;\nINSERT INTO t SELECT 1;\nEND;'
+    assert sqlparser.split(text, dialect=dialect) == [
+        begin, 'DELETE FROM t WHERE a = 1;', 'INSERT INTO t SELECT 1;',
+        'END;']
+
+
+@pytest.mark.parametrize('dialect', [None, 'bigquery', 'snowflake'])
+def test_split_begin_block_still_a_block(dialect):
+    block = 'BEGIN\n  SELECT 1;\n  SELECT 2;\nEND;'
+    assert sqlparser.split(block + '\nSELECT 3;', dialect=dialect) == [
+        block, 'SELECT 3;']
