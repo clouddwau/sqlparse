@@ -1,5 +1,5 @@
 {
- "sqlparser": "0.7.0.dev0 (profiles 0.1.0)",
+ "sqlparser": "0.7.0 (profiles 0.1.0)",
  "units": {
   "etl/adf-mapping-dataflow/derive-aggregate-sink#query": {
    "lexical": [

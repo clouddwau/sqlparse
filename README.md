@@ -30,6 +30,16 @@ Licensed under the
 pip install clouddw-sqlparser
 ```
 
+To switch existing sqlparse code, change only the import:
+
+```python
+import sqlparser as sqlparse
+from sqlparser import sql, tokens  # was: from sqlparse import sql, tokens
+```
+
+Because the import names differ, sqlparser installs next to sqlparse, so
+packages that depend on sqlparse, such as Django, keep working.
+
 ## Usage
 
 Three module-level functions cover most needs: `split()`, `format()` and
