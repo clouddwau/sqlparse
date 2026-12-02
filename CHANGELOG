@@ -1,5 +1,5 @@
-Development Version (clouddw-sqlparser 0.7.0)
----------------------------------------------
+Release 0.7.0 (Dec 02, 2026)
+----------------------------
 
 First release of the clouddwau fork. The package is imported as ``sqlparser``
 and published as ``clouddw-sqlparser``; the command line tool is
