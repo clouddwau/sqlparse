@@ -28,16 +28,16 @@ jobs:
   gate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: clouddwau/ETLAtlas
           ref: ${{ github.event_name == 'schedule' && env.ETLATLAS_NIGHTLY_REF || env.ETLATLAS_REF }}
           path: etlatlas
           persist-credentials: false
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.12"
       - name: Install ETLAtlas and this checkout of sqlparser
@@ -51,7 +51,7 @@ jobs:
       - name: Gate
         continue-on-error: ${{ github.event_name == 'schedule' }}
         run: python scripts/etlatlas_gate.py bench-results
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: etlatlas-results
