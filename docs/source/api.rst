@@ -1,5 +1,5 @@
 :mod:`sqlparser` -- Parse SQL statements
-=======================================
+========================================
 
 .. module:: sqlparser
    :synopsis: Parse SQL statements.
@@ -39,7 +39,7 @@ id. :func:`sqlparser.dialects.available` lists them: ``azure-sql``,
 ``bigquery``, ``databricks``, ``fabric-warehouse``, ``oracle``, ``redshift``,
 ``snowflake``, ``synapse-dedicated``, ``synapse-serverless``, ``teradata``,
 ``teradata-bteq`` and ``tsql``. A few aliases also work (``mssql``,
-``spark``, ...). You can also pass a profile dict in the same shape, with a
+``spark``, ...); :ref:`dialect-list` has them all. You can also pass a profile dict in the same shape, with a
 ``lexical`` key.
 
 The settings come from ETLAtlas dialect profiles bundled with the package.
@@ -125,7 +125,8 @@ The ``js/`` directory of the repository holds ``@clouddwau/sqlparser``, an
 npm package that runs this package in `Pyodide <https://pyodide.org>`_. It
 has ``split``, ``parse`` (the dicts above, with UTF-16 offsets) and
 ``format``, with camelCase option names, and works in Node and browsers.
-See ``js/README.md``. It is not published to npm yet.
+See `js/README.md <https://github.com/clouddwau/sqlparse/blob/main/js/README.md>`_.
+It is not published to npm yet.
 
 
 .. _formatting:

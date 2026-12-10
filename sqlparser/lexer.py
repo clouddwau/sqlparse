@@ -12,7 +12,7 @@ import re
 # http://pygments.org/
 # It's separated from the rest of pygments to increase performance
 # and to allow some customizations.
-from io import TextIOBase
+from io import IOBase
 from threading import Lock
 
 from sqlparser import keywords, tokens
@@ -156,7 +156,9 @@ class Lexer:
 
         ``stack`` is the initial stack (default: ``['root']``)
         """
-        if isinstance(text, TextIOBase):
+        # A text stream reads as str, a binary one (BytesIO, GzipFile, a
+        # file opened with 'rb') as bytes, decoded below.
+        if isinstance(text, IOBase):
             text = text.read()
 
         if isinstance(text, str):

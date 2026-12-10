@@ -1,10 +1,5 @@
-.. python-sqlparse documentation master file, created by
-   sphinx-quickstart on Thu Feb 26 08:19:28 2009.
-   You can adapt this file completely to your liking, but it should at least
-   contain the root `toctree` directive.
-
-python-sqlparse
-===============
+sqlparser
+=========
 
 .. NOTE: This section duplicates the introduction from ../../README.md.
    It used to be included from README.rst directly. The README is Markdown
@@ -20,6 +15,17 @@ validating it, and makes no assumptions about a particular SQL dialect, so
 vendor extensions and templated SQL parse too. It is a building block for
 formatters, linters, editors and query analysis tools.
 
+sqlparser is the `clouddwau <https://github.com/clouddwau>`_ fork of
+`sqlparse <https://github.com/andialbrecht/sqlparse>`_ 0.6.1. It adds
+security fixes, :ref:`dialect-aware <dialects>` lexing and splitting driven
+by `ETLAtlas <https://github.com/clouddwau/ETLAtlas>`_ profiles, and a
+JavaScript build. Without a dialect it behaves like sqlparse 0.6.1, apart
+from the fixes listed in :ref:`migrating`.
+
+.. code-block:: bash
+
+   $ pip install clouddw-sqlparser
+
 Requires Python 3.10+. Licensed under the
 `New BSD license <https://opensource.org/licenses/BSD-3-Clause>`_.
 
@@ -30,7 +36,9 @@ Contents
    :maxdepth: 2
 
    intro
+   migrating
    api
+   dialects
    analyzing
    ui
    extending
@@ -43,14 +51,19 @@ Resources
 ---------
 
 Project page
-   https://github.com/andialbrecht/sqlparse
+   https://github.com/clouddwau/sqlparse
+
+Package
+   https://pypi.org/project/clouddw-sqlparser/
 
 Bug tracker
-   https://github.com/andialbrecht/sqlparse/issues
+   https://github.com/clouddwau/sqlparse/issues
 
 Documentation
-   https://sqlparse.readthedocs.io/
+   https://clouddwau.github.io/sqlparse/
 
-Online Demo
-  https://sqlformat.org/
+ETLAtlas, the dialect corpus and benchmark
+   https://github.com/clouddwau/ETLAtlas
 
+Upstream sqlparse
+   https://github.com/andialbrecht/sqlparse

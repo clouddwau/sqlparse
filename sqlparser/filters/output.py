@@ -64,9 +64,13 @@ class OutputPythonFilter(OutputFilter):
 
             # Escape backslashes before quotes so a backslash preceding a
             # quote cannot break out of the generated string literal
-            # (GHSA-3496-9g83-7v6x).
+            # (GHSA-3496-9g83-7v6x). A line break inside a token (a string,
+            # a quoted name, a comment) would end the literal: escape it.
             else:
-                token.value = token.value.replace('\\', '\\\\').replace("'", "\\'")
+                token.value = (token.value.replace('\\', '\\\\')
+                               .replace("'", "\\'")
+                               .replace('\r', '\\r')
+                               .replace('\n', '\\n'))
 
             # Put the token
             yield sql.Token(T.Text, token.value)

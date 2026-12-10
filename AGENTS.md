@@ -58,12 +58,21 @@ This project uses `uv` for dependency and environment management. Common command
 - In `js/`: `npm install`, `npm run build:wheel`, `npm run build`, `npm test`. Rebuild the wheel after changing Python code. CI: `.github/workflows/js.yml`.
 - A new option for `split`, `parse` or `format` needs its camelCase name in `serialize._SPLIT` / `_COMMON` / `_FORMAT` and in the TypeScript option types.
 
+### Docs
+- `make docs` builds the Sphinx docs (`docs/source`, furo) with warnings as errors; `make docs-linkcheck` checks links.
+- `.github/workflows/docs.yml` builds them on every PR and deploys main to https://clouddwau.github.io/sqlparse/.
+- The dialect table in `docs/source/dialects.rst` is generated at build time by `docs/source/_ext/dialect_table.py`.
+
 ### Coverage
 - `make coverage` (runs tests with coverage and shows report)
 - `make coverage-xml` (generates XML coverage report)
 
 ### Building
 - `python -m build` (builds distribution packages)
+
+### Releasing
+- Bump `sqlparser/__init__.py`, `CITATION.cff` (`version`, `date-released`) and turn "Development Version" in the CHANGELOG into `Release X.Y.Z (date)`; merge.
+- Push the tag `vX.Y.Z`. `.github/workflows/publish.yml` checks the tag against those three files, runs the tests, `twine check`, and a wheel smoke test, publishes to PyPI (trusted publishing, `pypi` environment), then creates the GitHub release. Never upload by hand.
 
 ## Architecture
 
