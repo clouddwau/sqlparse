@@ -9,6 +9,30 @@ Enhancements
   index it already has (sqlparse PRs #880, #929 and #881; the rest of #929
   and #881 was already in 0.7.0). ``benchmarks/throughput.py`` measures it.
 
+Bug Fixes
+
+* ``parsestream()`` reads binary streams (``BytesIO``, ``GzipFile``, files
+  opened with ``'rb'``), decoding them like bytes passed to ``parse()``.
+  It raised ``TypeError`` before (sqlparse PR #925).
+* ``format(output_format='python')`` escapes line breaks inside a token,
+  such as a string literal, quoted name or comment that spans lines. The
+  output was not valid Python (sqlparse PR #915).
+* ``TokenList._token_matching()`` with no start index returns
+  ``(None, None)`` instead of ``None``, so ``token_matching()`` and
+  ``token_not_matching()`` no longer raise ``TypeError`` (sqlparse PR #869).
+* The error for an invalid ``reindent_aligned`` value shows that value,
+  not the value of ``reindent`` (sqlparse PR #933).
+* ``sqlparser-format --comma_first False`` and ``--compact False`` turned
+  the option on: any non-empty value was true. Both options now take
+  ``true``/``false`` or ``1``/``0`` in any case, and reject other values
+  (sqlparse PR #904).
+* ``sqlparser-format`` keeps the input's final line break. ``format()``
+  strips it, so ``--in-place`` fought end-of-file fixers in pre-commit
+  (sqlparse PR #900).
+* ``sqlparser-format`` argument errors end with a pointer to ``--help``,
+  and its usage line says ``sqlparser-format``, not ``sqlformat``
+  (sqlparse PR #870).
+
 
 Release 0.7.0 (Dec 02, 2026)
 ----------------------------

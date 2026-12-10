@@ -235,3 +235,67 @@ def test_cli_outfile_keeps_file_on_format_error(tmpdir, capsys):
     assert out_file.read() == "select 1"
     _, err = capsys.readouterr()
     assert err.startswith("[ERROR] Failed to format")
+
+
+# --- ported from upstream sqlparse PRs 904, 900 and 870 ---------------------
+
+@pytest.mark.parametrize('option', ['comma_first', 'compact'])
+@pytest.mark.parametrize('value, expected', [
+    ('true', True), ('True', True), ('1', True),
+    ('false', False), ('FALSE', False), ('0', False),
+])
+def test_bool_options_read_true_and_false(option, value, expected):
+    args = sqlparser.cli.create_parser().parse_args(
+        ['-', '--' + option, value])
+    assert args.__dict__[option] is expected
+
+
+@pytest.mark.parametrize('option', ['comma_first', 'compact'])
+def test_bool_options_default_to_false(option):
+    args = sqlparser.cli.create_parser().parse_args(['-'])
+    assert args.__dict__[option] is False
+
+
+@pytest.mark.parametrize('value', ['yes', '2', ''])
+def test_bool_options_reject_other_values(value, capsys):
+    with pytest.raises(SystemExit) as exinfo:
+        sqlparser.cli.main(['-', '--compact', value])
+    assert exinfo.value.code == 2
+    err = capsys.readouterr().err
+    assert '--compact' in err and 'expected true, false, 1 or 0' in err
+
+
+def test_comma_first_false_leaves_commas_last(tmpdir, capsys):
+    # type=bool read "False" as true.
+    path = tmpdir.join('q.sql')
+    path.write('select a, b from foo')
+    assert sqlparser.cli.main(
+        [str(path), '-r', '--comma_first', 'False']) == 0
+    assert capsys.readouterr().out == 'select a,\n       b\nfrom foo'
+    assert sqlparser.cli.main(
+        [str(path), '-r', '--comma_first', 'True']) == 0
+    assert capsys.readouterr().out == 'select a\n     , b\nfrom foo'
+
+
+@pytest.mark.parametrize('ending', ['', '\n', '\n\n'])
+def test_stdout_keeps_a_final_newline(tmpdir, capsys, ending):
+    path = tmpdir.join('q.sql')
+    path.write('select 1;' + ending)
+    assert sqlparser.cli.main([str(path), '-k', 'upper']) == 0
+    assert capsys.readouterr().out == 'SELECT 1;' + ('\n' if ending else '')
+
+
+def test_in_place_keeps_a_final_newline(tmpdir):
+    path = tmpdir.join('q.sql')
+    path.write('select 1;\n')
+    assert sqlparser.cli.main([str(path), '-k', 'upper', '--in-place']) == 0
+    assert path.read() == 'SELECT 1;\n'
+
+
+def test_argument_errors_point_at_help(capsys):
+    with pytest.raises(SystemExit) as exinfo:
+        sqlparser.cli.main([])
+    assert exinfo.value.code == 2
+    err = capsys.readouterr().err
+    assert err.startswith('usage: sqlparser-format ')
+    assert "Try 'sqlparser-format --help' for more information." in err

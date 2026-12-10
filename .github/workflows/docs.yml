@@ -1,0 +1,57 @@
+# Builds the Sphinx docs (warnings fail the build) on every pull request
+# and deploys them to GitHub Pages from main: https://clouddwau.github.io/sqlparse/
+
+name: Docs
+
+on:
+  push:
+    branches:
+    - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+
+    - name: Setup uv
+      uses: astral-sh/setup-uv@v7
+      with:
+        enable-cache: true
+        python-version: "3.12"
+
+    - name: Build
+      run: uv run --group dev sphinx-build -W --keep-going -b html docs/source docs/build/html
+
+    - name: Check links
+      run: uv run --group dev sphinx-build -W --keep-going -b linkcheck docs/source docs/build/linkcheck
+
+    - uses: actions/upload-pages-artifact@v3
+      if: github.event_name != 'pull_request'
+      with:
+        path: docs/build/html
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+    - id: deployment
+      uses: actions/deploy-pages@v4

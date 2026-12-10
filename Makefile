@@ -31,6 +31,12 @@ regex-audit:
 fuzz:
 	HYPOTHESIS_PROFILE=fuzz uv run --group dev pytest tests/test_fuzz.py
 
+docs:
+	uv run --group dev sphinx-build -W --keep-going -b html docs/source docs/build/html
+
+docs-linkcheck:
+	uv run --group dev sphinx-build -W --keep-going -b linkcheck docs/source docs/build/linkcheck
+
 coverage:
 	uv run --group dev coverage run -m pytest tests/
 	uv run --group dev coverage combine

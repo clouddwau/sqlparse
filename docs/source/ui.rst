@@ -1,13 +1,22 @@
 User Interfaces
 ===============
 
-``sqlformat``
-  The ``sqlformat`` command line script is distributed with the module.
-  Run :command:`sqlformat --help` to list available options and for usage
-  hints.
+``sqlparser-format``
+  The ``sqlparser-format`` command line script is installed with the
+  package. It reads from stdin when the filename is ``-``, writes to stdout
+  by default, and rewrites files in place with ``--in-place``. Run
+  :command:`sqlparser-format --help` to list the options.
+
+  .. code-block:: bash
+
+     $ sqlparser-format --reindent --keywords upper query.sql
+     $ sqlparser-format --dialect tsql --reindent - < proc.sql
+
+  sqlparse installs the same tool as ``sqlformat``; both can be installed
+  side by side.
 
 Pre-commit Hook
-^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^
 
 ``sqlparser`` can be integrated with `pre-commit <https://pre-commit.com/>`_
 to automatically format SQL files before committing them to version control.
@@ -17,10 +26,10 @@ To use it, add the following to your ``.pre-commit-config.yaml``:
 .. code-block:: yaml
 
    repos:
-     - repo: https://github.com/andialbrecht/sqlparse
-       rev: 0.5.5  # Replace with the version you want to use
+     - repo: https://github.com/clouddwau/sqlparse
+       rev: v0.7.0  # Replace with the version you want to use
        hooks:
-         - id: sqlformat
+         - id: sqlparser-format
 
 The hook will format your SQL files with basic indentation (``--reindent``) by default.
 
@@ -29,17 +38,17 @@ To customize formatting options, override the ``args`` parameter:
 .. code-block:: yaml
 
    repos:
-     - repo: https://github.com/andialbrecht/sqlparse
-       rev: 0.5.5
+     - repo: https://github.com/clouddwau/sqlparse
+       rev: v0.7.0
        hooks:
-         - id: sqlformat
+         - id: sqlparser-format
            args: [--in-place, --reindent, --keywords, upper, --identifiers, lower]
 
 .. important::
 
    When overriding ``args``, you **must include** ``--in-place``, otherwise
-   :command:`sqlformat` writes to stdout and the hook leaves your files
-   unchanged.
+   :command:`sqlparser-format` writes to stdout and the hook leaves your
+   files unchanged.
 
 Common formatting options include:
 
@@ -49,8 +58,9 @@ Common formatting options include:
 * ``--identifiers lower`` or ``-i lower``: Convert identifiers to lowercase
 * ``--indent_width 4``: Set indentation width to 4 spaces
 * ``--strip-comments``: Remove comments from SQL
+* ``--dialect tsql``: Read the input as a :ref:`dialect <dialects>`
 
-Run ``sqlformat --help`` for a complete list of formatting options.
+Run ``sqlparser-format --help`` for a complete list of formatting options.
 
 After adding the configuration, install the pre-commit hooks:
 
@@ -63,9 +73,4 @@ it manually on all files:
 
 .. code-block:: bash
 
-   pre-commit run sqlformat --all-files
-
-``sqlformat.org``
-  A web front-end that exposes the formatting features of :mod:`sqlparser`
-  online. See https://sqlformat.org/.
-
+   pre-commit run sqlparser-format --all-files
