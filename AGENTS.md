@@ -70,6 +70,10 @@ This project uses `uv` for dependency and environment management. Common command
 ### Building
 - `python -m build` (builds distribution packages)
 
+### Releasing
+- Bump `sqlparser/__init__.py`, `CITATION.cff` (`version`, `date-released`) and turn "Development Version" in the CHANGELOG into `Release X.Y.Z (date)`; merge.
+- Push the tag `vX.Y.Z`. `.github/workflows/publish.yml` checks the tag against those three files, runs the tests, `twine check`, and a wheel smoke test, publishes to PyPI (trusted publishing, `pypi` environment), then creates the GitHub release. Never upload by hand.
+
 ## Architecture
 
 ### Core Processing Pipeline

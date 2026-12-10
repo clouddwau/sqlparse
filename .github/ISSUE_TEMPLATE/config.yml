@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Discussions, Questions?
-    url: https://github.com/clouddwau/sqlparse/discussions
-    about: Please ask questions and start more general discussions here
+  - name: Security vulnerability
+    url: https://github.com/clouddwau/sqlparse/security/advisories/new
+    about: Report privately (see SECURITY.md), not in a public issue.
+  - name: Wrong expected result in the ETLAtlas corpus
+    url: https://github.com/clouddwau/ETLAtlas/issues/new/choose
+    about: Dialect facts and test cases live in ETLAtlas.
