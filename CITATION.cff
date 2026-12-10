@@ -8,8 +8,8 @@ authors:
 repository-code: "https://github.com/clouddwau/sqlparse"
 url: "https://clouddwau.github.io/sqlparse/"
 license: BSD-3-Clause
-version: 0.7.0
-date-released: "2026-12-10"
+version: 0.8.0
+date-released: 2026-12-10
 keywords:
   - sql
   - sql parser

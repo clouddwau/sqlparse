@@ -130,7 +130,7 @@ Format SQL files on commit with [pre-commit](https://pre-commit.com/):
 ```yaml
 repos:
   - repo: https://github.com/clouddwau/sqlparse
-    rev: v0.7.0  # use the latest release
+    rev: v0.8.0  # use the latest release
     hooks:
       - id: sqlparser-format
         args: [--in-place, --reindent, --keywords, upper]

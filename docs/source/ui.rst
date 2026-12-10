@@ -27,7 +27,7 @@ To use it, add the following to your ``.pre-commit-config.yaml``:
 
    repos:
      - repo: https://github.com/clouddwau/sqlparse
-       rev: v0.7.0  # Replace with the version you want to use
+       rev: v0.8.0  # Replace with the version you want to use
        hooks:
          - id: sqlparser-format
 
@@ -39,7 +39,7 @@ To customize formatting options, override the ``args`` parameter:
 
    repos:
      - repo: https://github.com/clouddwau/sqlparse
-       rev: v0.7.0
+       rev: v0.8.0
        hooks:
          - id: sqlparser-format
            args: [--in-place, --reindent, --keywords, upper, --identifiers, lower]
