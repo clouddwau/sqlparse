@@ -44,13 +44,14 @@ def parse(
 
 
 def parsestream(
-    stream: str | IO[str], encoding: str | None = None,
+    stream: str | bytes | IO[str] | IO[bytes], encoding: str | None = None,
     dialect: Dialect = None, *,
     max_grouping_depth: Any = DEFAULT, max_grouping_tokens: Any = DEFAULT
 ) -> Generator[sql.Statement, None, None]:
     """Parses sql statements from file-like object.
 
-    :param stream: A file-like object.
+    :param stream: SQL text, or a text or binary file-like object. Bytes are
+        decoded as for :func:`parse`.
     :param encoding: The encoding of the stream contents (optional).
     :param dialect: The SQL dialect (optional), as for :func:`parse`.
     :param max_grouping_depth: As for :func:`parse`.
