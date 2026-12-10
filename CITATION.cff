@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use sqlparser in published work, please cite it with the version you used."
+title: "sqlparser: a non-validating SQL parser for Python, with dialect-aware splitting"
+type: software
+authors:
+  - name: "The sqlparser (clouddwau) contributors"
+  - name: "Andi Albrecht and the sqlparse contributors"
+repository-code: "https://github.com/clouddwau/sqlparse"
+url: "https://clouddwau.github.io/sqlparse/"
+license: BSD-3-Clause
+version: 0.7.0
+date-released: "2026-12-10"
+keywords:
+  - sql
+  - sql parser
+  - sql formatter
+  - data lineage
+  - tsql
+  - snowflake
+references:
+  - type: software
+    title: sqlparse
+    authors:
+      - name: "Andi Albrecht"
+    repository-code: "https://github.com/andialbrecht/sqlparse"
+    version: 0.6.1
