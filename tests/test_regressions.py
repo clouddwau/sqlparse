@@ -527,3 +527,12 @@ def test_max_recursion(limit_recursion):
 ])
 def test_format_malformed_input_does_not_crash(sql, options):
     assert isinstance(sqlparser.format(sql, **options), str)
+
+
+def test_token_matching_from_no_index():
+    # _token_matching(start=None) returned a bare None, so callers that
+    # index or unpack the result raised TypeError (sqlparse PR #869).
+    stmt = sqlparser.parse('SELECT id FROM t')[0]
+    assert stmt._token_matching(lambda tk: True, None) == (None, None)
+    assert stmt.token_matching([lambda tk: True], None) is None
+    assert stmt.token_not_matching([lambda tk: False], None) == (None, None)

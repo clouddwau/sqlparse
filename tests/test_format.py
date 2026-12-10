@@ -839,3 +839,35 @@ def test_strip_ws_removes_trailing_ws_in_groups():  # issue782
                                 strip_whitespace=True)
     expected = '(where foo = bar) from'
     assert formatted == expected
+
+
+@pytest.mark.parametrize('reindent', [True, False])
+@pytest.mark.parametrize('aligned', ['yes', None, 2])
+def test_invalid_reindent_aligned_names_its_value(reindent, aligned):
+    # It reported the value of reindent (sqlparse PR #933).
+    with pytest.raises(SQLParseError) as exc:
+        sqlparser.format('select 1', reindent=reindent,
+                         reindent_aligned=aligned)
+    assert str(exc.value) == (
+        f'Invalid value for reindent_aligned: {aligned!r}')
+
+
+@pytest.mark.parametrize('line_break', ['\n', '\r', '\r\n'])
+@pytest.mark.parametrize('template', [
+    "SELECT 'one{}two''s \ path'",
+    'SELECT "one{}two"',
+    'SELECT $body$one{}two$body$',
+    'SELECT 1 /* one{}two */',
+    'SELECT 1 -- one{}FROM t',
+])
+@pytest.mark.parametrize('reindent', [False, True])
+def test_python_output_is_valid_with_line_breaks_in_tokens(
+        line_break, template, reindent):
+    # A line break inside a token ended the generated string literal
+    # (sqlparse PR #915).
+    import ast
+    sql = template.format(line_break)
+    out = sqlparser.format(sql, output_format='python', reindent=reindent)
+    value = ast.literal_eval(ast.parse(out).body[0].value)
+    if not reindent:
+        assert value == sql

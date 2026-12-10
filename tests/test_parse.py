@@ -641,3 +641,43 @@ def test_json_operators(sql):
     assert len(p) == 1
     assert len(p[0].tokens) == 1
     assert p[0].tokens[0].ttype == sqlparser.tokens.Operator
+
+
+# --- binary streams (sqlparse PR #925) --------------------------------------
+
+@pytest.mark.parametrize('encoding', ['utf-8', 'latin-1'])
+@pytest.mark.parametrize('compressed', [False, True])
+def test_parsestream_reads_binary_streams(encoding, compressed):
+    import gzip
+    from io import BytesIO
+    text = "SELECT 'caf\N{LATIN SMALL LETTER E WITH ACUTE}'; SELECT 2;"
+    data = text.encode(encoding)
+    if compressed:
+        stream = gzip.GzipFile(fileobj=BytesIO(gzip.compress(data)))
+    else:
+        stream = BytesIO(data)
+    with stream:
+        got = [str(s) for s in sqlparser.parsestream(stream, encoding)]
+        assert not stream.closed
+    assert got == [str(s) for s in sqlparser.parse(text)]
+
+
+def test_parsestream_binary_stream_defaults_to_utf8_then_latin1():
+    from io import BytesIO
+    text = "SELECT '\N{CJK UNIFIED IDEOGRAPH-65E5}';"
+    assert [str(s) for s in sqlparser.parsestream(
+        BytesIO(text.encode('utf-8')))] == [text]
+    assert [str(s) for s in sqlparser.parsestream(
+        BytesIO(b"SELECT '\xe9';"))] == ["SELECT '\xe9';"]
+
+
+def test_parsestream_binary_stream_with_a_dialect():
+    from io import BytesIO
+    stream = BytesIO(b'SELECT 1\nGO\nSELECT 2')
+    assert [str(s).strip() for s in sqlparser.parsestream(
+        stream, dialect='tsql')] == ['SELECT 1', 'GO', 'SELECT 2']
+
+
+def test_parsestream_rejects_other_objects():
+    with pytest.raises(TypeError, match='Expected text or file-like object'):
+        list(sqlparser.parsestream(object()))
