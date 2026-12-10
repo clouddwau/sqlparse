@@ -15,7 +15,7 @@ from sqlparser import cli, dialects, engine, filters, formatter, sql, tokens
 from sqlparser.engine import grouping
 from sqlparser.engine.grouping import DEFAULT
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 __all__ = ["cli", "dialects", "engine", "filters", "formatter", "sql", "tokens"]
 
 Dialect = str | dict | None
