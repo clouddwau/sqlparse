@@ -1,6 +1,14 @@
 Development Version
 -------------------
 
+Enhancements
+
+* ``parse()`` and ``format()`` are about 10% faster on large statements:
+  token type flags are computed once per type, ``token_next_by()`` no
+  longer goes through a per-token lambda, and ``group_where()`` uses the
+  index it already has (sqlparse PRs #880, #929 and #881; the rest of #929
+  and #881 was already in 0.7.0). ``benchmarks/throughput.py`` measures it.
+
 Bug Fixes
 
 * ``parsestream()`` reads binary streams (``BytesIO``, ``GzipFile``, files

@@ -21,6 +21,11 @@ Every script accepts the same options:
 --vector SUBSTRING      only run matching vectors, repeatable
 ```
 
+`throughput.py` is different: it prints absolute `parse()` and `format()`
+times for a few large statements, to compare a performance change with
+main on the same machine. `make benchmark` doesn't run it, and it has no
+threshold.
+
 ## Output
 
 Each vector prints one row per size and closes with a verdict:
