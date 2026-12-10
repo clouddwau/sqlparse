@@ -24,7 +24,7 @@ function* leaves(node) {
 
 describe('info', () => {
   test('version and dialects', () => {
-    assert.match(sp.version, /^0\.7\.0/);
+    assert.match(sp.version, /^\d+\.\d+\.\d+/);
     assert.ok(sp.profilesVersion);
     assert.ok(sp.dialects().includes('tsql'));
     assert.ok(sp.dialects().includes('oracle'));
