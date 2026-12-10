@@ -1,5 +1,5 @@
 Extending :mod:`sqlparser`
-=========================
+==========================
 
 .. module:: sqlparser
    :synopsis: Extending parsing capability of sqlparser.
@@ -7,13 +7,13 @@ Extending :mod:`sqlparser`
 
 The :mod:`sqlparser` module uses a sql grammar that was tuned through usage and numerous
 PR to fit a broad range of SQL syntaxes, but it cannot cater to every given case since
-some SQL dialects have adopted conflicting meanings of certain keywords. Sqlparse
+some SQL dialects have adopted conflicting meanings of certain keywords. sqlparser
 therefore exposes a mechanism to configure the fundamental keywords and regular
 expressions that parse the language as described below.
 
 If you find an adaptation that works for your specific use-case. Please consider
 contributing it back to the community by opening a PR on
-`GitHub <https://github.com/andialbrecht/sqlparse>`_.
+`GitHub <https://github.com/clouddwau/sqlparse>`_.
 
 Configuring the Lexer
 ---------------------

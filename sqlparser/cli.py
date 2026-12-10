@@ -25,13 +25,31 @@ import sqlparser
 from sqlparser.exceptions import SQLParseError
 
 
-# TODO: Add CLI Tests
-# TODO: Simplify formatter by using argparse `type` arguments
+class _ArgumentParser(argparse.ArgumentParser):
+    """An ArgumentParser whose errors point at --help."""
+
+    def error(self, message):
+        self.exit(2, f'{self.format_usage()}{self.prog}: error: {message}\n'
+                     f"Try '{self.prog} --help' for more information.\n")
+
+
+def _parse_bool(value):
+    """An argparse type for true/false and 1/0, in any case.
+
+    ``type=bool`` made every non-empty value true, ``False`` included.
+    """
+    if value.lower() in ('true', '1'):
+        return True
+    if value.lower() in ('false', '0'):
+        return False
+    raise argparse.ArgumentTypeError('expected true, false, 1 or 0')
+
+
 def create_parser():
     _CASE_CHOICES = ['upper', 'lower', 'capitalize']
 
-    parser = argparse.ArgumentParser(
-        prog='sqlformat',
+    parser = _ArgumentParser(
+        prog='sqlparser-format',
         description='Format FILE according to OPTIONS. Use "-" as FILE '
                     'to read from stdin.',
         usage='%(prog)s [OPTIONS] FILE [FILE ...]',
@@ -151,15 +169,19 @@ def create_parser():
         '--comma_first',
         dest='comma_first',
         default=False,
-        type=bool,
-        help='Insert linebreak before comma (default False)')
+        type=_parse_bool,
+        metavar='BOOL',
+        help='Insert linebreak before comma '
+             '(true/false or 1/0, case-insensitive; default false)')
 
     group.add_argument(
         '--compact',
         dest='compact',
         default=False,
-        type=bool,
-        help='Try to produce more compact output (default False)')
+        type=_parse_bool,
+        metavar='BOOL',
+        help='Try to produce more compact output '
+             '(true/false or 1/0, case-insensitive; default false)')
 
     group.add_argument(
         '--encoding',
@@ -211,6 +233,10 @@ def _process_file(filename, args):
         s = sqlparser.format(data, **formatter_opts)
     except SQLParseError as e:
         return _error(f'Failed to format {filename}: {e}')
+    # format() strips trailing whitespace. Keep the input's final line
+    # break, or --in-place fights end-of-file fixers.
+    if data.endswith('\n') and not s.endswith('\n'):
+        s += '\n'
 
     # Write output
     if args.inplace:

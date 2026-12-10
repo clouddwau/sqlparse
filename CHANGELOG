@@ -14,6 +14,16 @@ Bug Fixes
   ``token_not_matching()`` no longer raise ``TypeError`` (sqlparse PR #869).
 * The error for an invalid ``reindent_aligned`` value shows that value,
   not the value of ``reindent`` (sqlparse PR #933).
+* ``sqlparser-format --comma_first False`` and ``--compact False`` turned
+  the option on: any non-empty value was true. Both options now take
+  ``true``/``false`` or ``1``/``0`` in any case, and reject other values
+  (sqlparse PR #904).
+* ``sqlparser-format`` keeps the input's final line break. ``format()``
+  strips it, so ``--in-place`` fought end-of-file fixers in pre-commit
+  (sqlparse PR #900).
+* ``sqlparser-format`` argument errors end with a pointer to ``--help``,
+  and its usage line says ``sqlparser-format``, not ``sqlformat``
+  (sqlparse PR #870).
 
 
 Release 0.7.0 (Dec 02, 2026)

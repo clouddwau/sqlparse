@@ -17,6 +17,7 @@ import sys, os
 # documentation root, use os.path.abspath to make it absolute, like shown here.
 #sys.path.append(os.path.abspath('.'))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../../'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '_ext'))
 
 import sqlparser
 
@@ -25,7 +26,7 @@ import sqlparser
 # Add any Sphinx extension module names here, as strings. They can be extensions
 # coming with Sphinx (named 'sphinx.ext.*') or your custom ones.
 extensions = ['sphinx.ext.autodoc', 'sphinx.ext.todo', 'sphinx.ext.coverage',
-              'sphinx.ext.autosummary']
+              'sphinx.ext.autosummary', 'dialect_table']
 
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ['_templates']
@@ -41,7 +42,7 @@ master_doc = 'index'
 
 # General information about the project.
 project = 'sqlparser'
-copyright = '{:%Y}, Andi Albrecht'.format(datetime.date.today())
+copyright = '2009-2026, Andi Albrecht and the sqlparser (clouddwau) contributors'
 
 # The version info for the project you're documenting, acts as replacement for
 # |version| and |release|, also used in various other places throughout the
@@ -67,7 +68,7 @@ release = sqlparser.__version__
 
 # List of directories, relative to source directory, that shouldn't be searched
 # for source files.
-exclude_trees = []
+exclude_patterns = ['_generated']
 
 # The reST default role (used for this markup: `text`) to use for all documents.
 #default_role = None
@@ -162,7 +163,7 @@ html_theme = 'furo'
 #html_file_suffix = ''
 
 # Output file base name for HTML help builder.
-htmlhelp_basename = 'python-sqlparsedoc'
+htmlhelp_basename = 'sqlparserdoc'
 
 
 # -- Options for LaTeX output --------------------------------------------------
@@ -176,8 +177,8 @@ htmlhelp_basename = 'python-sqlparsedoc'
 # Grouping the document tree into LaTeX files. List of tuples
 # (source start file, target name, title, author, documentclass [howto/manual]).
 latex_documents = [
-  ('index', 'python-sqlparse.tex', 'python-sqlparse Documentation',
-   'Andi Albrecht', 'manual'),
+  ('index', 'sqlparser.tex', 'sqlparser Documentation',
+   'Andi Albrecht and the sqlparser contributors', 'manual'),
 ]
 
 # The name of an image file (relative to this directory) to place at the top of
@@ -197,3 +198,18 @@ latex_documents = [
 # If false, no module index is generated.
 #latex_use_modindex = True
 todo_include_todos = True
+
+html_title = f'sqlparser {release}'
+html_baseurl = 'https://clouddwau.github.io/sqlparse/'
+html_theme_options = {
+    'source_repository': 'https://github.com/clouddwau/sqlparse/',
+    'source_branch': 'main',
+    'source_directory': 'docs/source/',
+}
+
+# `make linkcheck`. GitHub rate-limits anchors and the issue pages.
+linkcheck_anchors_ignore_for_url = [r'https://github\.com/.*']
+# This site itself: it 404s until the first deploy.
+linkcheck_ignore = [r'https://clouddwau\.github\.io/sqlparse/']
+linkcheck_retries = 3
+linkcheck_timeout = 30

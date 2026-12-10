@@ -1,17 +1,16 @@
-# Publishes clouddw-sqlparser to PyPI with trusted publishing (no API token).
+# Publishes clouddw-sqlparser to PyPI with trusted publishing (no API token)
+# when a v* tag is pushed. The `pypi` environment only accepts v* tags.
 #
-# Not active until a maintainer:
-#   1. creates the "clouddw-sqlparser" project on PyPI and adds a trusted
-#      publisher for clouddwau/sqlparse, workflow publish.yml, environment "pypi";
-#   2. creates the "pypi" environment in this repository's settings, with
-#      required reviewers.
-# Until then a release run fails at the upload step and publishes nothing.
+# To release: bump sqlparser/__init__.py, CITATION.cff and the CHANGELOG
+# heading, merge, then push the tag (`git tag v0.8.0 && git push origin
+# v0.8.0`). The build job checks the tag against those files before anything
+# is published, and the release job creates the GitHub release.
 
 name: Publish
 
 on:
-  release:
-    types: [published]
+  push:
+    tags: ["v*"]
 
 permissions:
   contents: read
@@ -26,10 +25,25 @@ jobs:
       - uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.12"
+      - name: Tag matches the package, CITATION.cff and CHANGELOG
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          test "$(uv run python -c 'import sqlparser; print(sqlparser.__version__)')" = "$version"
+          grep -qx "version: $version" CITATION.cff
+          grep -q "^Release $version " CHANGELOG
       - name: Test
         run: uv run --group dev pytest tests/
       - name: Build sdist and wheel
         run: uv build
+      - name: Check the distributions
+        run: uvx twine check --strict dist/*
+      - name: Wheel works outside the checkout
+        run: |
+          uv venv /tmp/wheel-test
+          VIRTUAL_ENV=/tmp/wheel-test uv pip install dist/*.whl
+          cd /tmp
+          /tmp/wheel-test/bin/sqlparser-format --version
+          /tmp/wheel-test/bin/python -c "import sqlparser; assert sqlparser.split('SELECT 1\nGO\nSELECT 2', dialect='tsql') == ['SELECT 1', 'GO', 'SELECT 2']"
       - uses: actions/upload-artifact@v7
         with:
           name: dist
@@ -38,7 +52,9 @@ jobs:
   publish:
     needs: build
     runs-on: ubuntu-latest
-    environment: pypi
+    environment:
+      name: pypi
+      url: https://pypi.org/p/clouddw-sqlparser
     permissions:
       id-token: write
     steps:
@@ -47,3 +63,18 @@ jobs:
           name: dist
           path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
+
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - name: Create the GitHub release
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "clouddw-sqlparser ${GITHUB_REF_NAME#v}" --generate-notes --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
