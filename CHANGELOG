@@ -1,3 +1,16 @@
+Development Version
+-------------------
+
+Bug Fixes
+
+* Custom lexers now control ``/* */`` comments and ``$tag$`` literals.
+  Before, the lexer matched these before any ``SQL_REGEX`` rule, so
+  ``Lexer.clear()`` and ``set_SQL_REGEX()`` could not replace or remove
+  them. They are now matched by a ``PROCESS_AS_DELIMITED`` rule at the top
+  of ``SQL_REGEX`` (sqlparse PR #943). ``SQL_REGEX`` has one more rule, so
+  code that slices it at a fixed index needs to add one.
+
+
 Release 0.7.0 (Dec 02, 2026)
 ----------------------------
 

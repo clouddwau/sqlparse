@@ -16,6 +16,12 @@ from sqlparser import tokens
 # shall be processed further through a lookup in the KEYWORDS dictionaries
 PROCESS_AS_KEYWORD = object()
 
+# Marks the SQL_REGEX rule for dollar-quoted literals and multiline
+# comments. Its regex only finds an opener; the span is resolved by
+# find_delimited_spans() below. As a rule in the list, a custom lexer can
+# drop it, or put its own rules before it.
+PROCESS_AS_DELIMITED = object()
+
 
 # Dollar-quoted literals (`$tag$...$tag$`) and multiline comments
 # (`/*...*/`, `/*+...*/`) used to be matched with per-position regexes
@@ -117,6 +123,8 @@ def find_delimited_spans(text):
 
 
 SQL_REGEX = [
+    (r'/\*|\$', PROCESS_AS_DELIMITED),
+
     (r'(--|# )\+.*?(\r\n|\r|\n|$)', tokens.Comment.Single.Hint),
 
     (r'(--|# ).*?(\r\n|\r|\n|$)', tokens.Comment.Single),

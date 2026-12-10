@@ -30,6 +30,12 @@ configurations with ``.clear()``, then apply the SQL list with
 You can do so by re-using the expressions in ``sqlparser.keywords`` (see example below),
 leaving parts out, or by making up your own master list.
 
+The first rule of the default list, marked ``PROCESS_AS_DELIMITED``, reads
+dollar-quoted literals (``$tag$...$tag$``) and multiline comments
+(``/* ... */``). They are found by a scanner rather than a regular
+expression, so the rule's pattern only matches the opener. Keep the rule to
+keep those tokens; rules you put before it take precedence over it.
+
 See the expected types of the arguments by inspecting their structure in
 ``sqlparser.keywords``.
 
@@ -63,9 +69,9 @@ a keyword to the lexer:
 
     # slice the default SQL_REGEX to inject the custom object
     lex.set_SQL_REGEX(
-        keywords.SQL_REGEX[:38]
+        keywords.SQL_REGEX[:39]
         + [my_regex]
-        + keywords.SQL_REGEX[38:]
+        + keywords.SQL_REGEX[39:]
     )
 
     # add the default keyword dictionaries

@@ -273,3 +273,50 @@ def test_cli_commands():
 ])
 def test_delimiters_in_strings_and_comments(sql, expected):
     assert expected in list(lexer.tokenize(sql))
+
+
+# --- custom lexers and delimited tokens (sqlparse PR #943) ------------------
+
+@pytest.mark.parametrize('text', ['/* comment */', '/*+ hint */', '$$body$$',
+                                  '$tag$ x $tag$'])
+def test_custom_rules_replace_delimited_tokens(text):
+    custom = lexer.Lexer()
+    custom.clear()
+    custom.set_SQL_REGEX([(r'.+', T.Name)])
+    assert list(custom.get_tokens(text)) == [(T.Name, text)]
+
+
+@pytest.mark.parametrize('text', ['/* c */', '$$b$$'])
+def test_a_cleared_lexer_has_no_delimited_tokens(text):
+    custom = lexer.Lexer()
+    custom.clear()
+    assert list(custom.get_tokens(text)) == [(T.Error, c) for c in text]
+
+
+def test_rules_before_the_delimited_rule_take_precedence():
+    from sqlparser import keywords
+    custom = lexer.Lexer()
+    custom.clear()
+    custom.set_SQL_REGEX([(r'/\*custom\*/', T.Name)] + keywords.SQL_REGEX)
+    assert list(custom.get_tokens('/*custom*/ /*default*/ $$x$$')) == [
+        (T.Name, '/*custom*/'),
+        (T.Whitespace, ' '),
+        (T.Comment.Multiline, '/*default*/'),
+        (T.Whitespace, ' '),
+        (T.Literal, '$$x$$'),
+    ]
+
+
+@pytest.mark.parametrize('dialect', [None, 'tsql', 'oracle', 'snowflake'])
+def test_default_and_dialect_lexers_keep_delimited_tokens(dialect):
+    sql = ("SELECT '/* in a string */' /* c\n */ FROM t "
+           "WHERE x = 1 /* unclosed")
+    toks = list(lexer.tokenize(sql, dialect=dialect))
+    assert [v for tt, v in toks if tt in T.Comment.Multiline] == ['/* c\n */']
+    assert any(v == "'/* in a string */'" for _, v in toks)
+
+
+def test_default_lexer_keeps_dollar_quoted_literals():
+    toks = list(lexer.tokenize('SELECT $$a /* b */$$, $q$c$q$, $1'))
+    assert (T.Literal, '$$a /* b */$$') in toks
+    assert (T.Literal, '$q$c$q$') in toks
