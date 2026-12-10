@@ -42,10 +42,17 @@ def wide_column_list(n):
     return f'SELECT {columns} FROM t'
 
 
+def many_where_clauses(n):
+    # group_where() used to find each clause's end by searching for it.
+    return ' UNION ALL '.join(f'SELECT a FROM t{i} WHERE b = {i}'
+                              for i in range(n))
+
+
 VECTORS = [
     Vector('nested parentheses', nested_parentheses, (200, 500, 1000, 2000)),
     Vector('nested CASE WHEN', nested_case_when, (100, 200, 400)),
     Vector('wide column lists', wide_column_list, (500, 1000, 2000, 4000)),
+    Vector('many WHERE clauses', many_where_clauses, (250, 500, 1000, 2000)),
 ]
 
 if __name__ == '__main__':
