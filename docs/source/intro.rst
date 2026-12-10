@@ -108,11 +108,11 @@ To check out the latest sources of this module run
 
 .. code-block:: bash
 
-   $ git clone https://github.com/andialbrecht/sqlparse.git
+   $ git clone https://github.com/clouddwau/sqlparse.git
 
-:mod:`sqlparser` is tested under Python 3.10+ and PyPy. Tests are run
+:mod:`sqlparser` is tested under Python 3.10 to 3.14. Tests are run
 automatically for each commit and pull request on `GitHub Actions
-<https://github.com/andialbrecht/sqlparse/actions>`_.
+<https://github.com/clouddwau/sqlparse/actions>`_.
 
 The project uses `uv <https://docs.astral.sh/uv/>`_ to manage dependencies
 and environments. Make sure to run the test suite before sending a pull
@@ -129,4 +129,4 @@ To check the code for style issues run
    $ make lint
 
 Please file bug reports and feature requests on the project site at
-https://github.com/andialbrecht/sqlparse/issues/new.
+https://github.com/clouddwau/sqlparse/issues/new/choose.
