@@ -108,7 +108,7 @@ Where                where active = 1
 Tokens with a `ttype` are leaves. The others are groups you can descend into,
 which is how nested constructs like subqueries and `CASE` expressions are
 represented. See
-[Analyzing SQL statements](https://sqlparse.readthedocs.io/en/latest/analyzing.html)
+[Analyzing SQL statements](https://clouddwau.github.io/sqlparse/analyzing.html)
 for the traversal API.
 
 ## Command line
@@ -184,11 +184,13 @@ fixes below. The [CHANGELOG](CHANGELOG) has the details.
 
 | | |
 |---|---|
-| Upstream documentation | <https://sqlparse.readthedocs.io/> |
+| Documentation | <https://clouddwau.github.io/sqlparse/> |
+| Migrating from sqlparse | <https://clouddwau.github.io/sqlparse/migrating.html> |
+| Dialects | <https://clouddwau.github.io/sqlparse/dialects.html> |
 | Release notes | [CHANGELOG](CHANGELOG) |
 | Issues | <https://github.com/clouddwau/sqlparse/issues> |
 | Upstream | <https://github.com/andialbrecht/sqlparse> |
-| Online demo | <https://sqlformat.org/> |
+| Online demo (upstream sqlparse) | <https://sqlformat.org/> |
 
 ## Contributing
 
