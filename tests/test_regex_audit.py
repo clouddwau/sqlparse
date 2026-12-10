@@ -1,4 +1,5 @@
 """Tests for scripts/regex_audit.py (the lexer ReDoS audit)."""
+import functools
 import importlib.util
 import re
 import sys
@@ -83,7 +84,33 @@ def test_audit_finds_a_rule_that_fails_at_every_position():
     assert [what for what, *_ in found] == ['tokenize']
 
 
-def test_main_on_the_default_lexer(capsys):
+def linear_measure(fn, text, repeat=1):
+    """Run `fn` once, then report a time proportional to the input length.
+
+    Wall-clock ratios at small sizes are noise on a shared CI runner (one
+    macOS run saw 4.8 ms grow to 33.5 ms on linear input), so tests of the
+    command line use this; `make regex-audit` does the real timing in CI.
+    """
+    fn(text)
+    return len(text) / 100
+
+
+def test_main_on_the_default_lexer(capsys, monkeypatch):
+    monkeypatch.setattr(regex_audit, 'audit', functools.partial(
+        regex_audit.audit, measure=linear_measure))
     assert regex_audit.main(['--dialect', 'default', '--quick',
                              '--size', '200']) == 0
-    assert 'default: ' in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert 'default: ' in out and out.rstrip().endswith(': linear')
+
+
+def test_main_reports_super_linear_cases(capsys, monkeypatch):
+    def quadratic(fn, text, repeat=1):
+        return (len(text) / 100) ** 2
+    monkeypatch.setattr(regex_audit, 'audit', functools.partial(
+        regex_audit.audit, measure=quadratic))
+    assert regex_audit.main(['--dialect', 'default', '--quick',
+                             '--size', '200']) == 1
+    captured = capsys.readouterr()
+    assert 'default: ' in captured.out and 'SUPER-LINEAR' in captured.out
+    assert 'FAILED' in captured.err
