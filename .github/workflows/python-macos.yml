@@ -1,0 +1,37 @@
+# Tests on macOS, kept apart from python-app.yml: GitHub-hosted macOS arm64
+# runners are capacity-constrained, and a job that never gets a runner is
+# cancelled after 15 minutes ("The job was not acquired by Runner of type
+# hosted even after multiple attempts"). In its own workflow that shows up as
+# a macOS problem, not as a failed test run on every pull request.
+
+name: Python on macOS
+
+on:
+  push:
+    branches:
+    - main
+  schedule:
+    - cron: '30 12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Run tests on Python 3.11 (macos-latest)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+
+    - name: Setup uv
+      uses: astral-sh/setup-uv@v7
+      with:
+        enable-cache: true
+        python-version: "3.11"
+
+    - name: Install dependencies and run tests
+      run: uv run --group dev pytest tests/
