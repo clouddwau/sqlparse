@@ -178,3 +178,26 @@ class SerializerUnicode:
     def process(stmt):
         lines = split_unquoted_newlines(stmt)
         return '\n'.join(line.rstrip() for line in lines)
+
+
+class StatementSeparator:
+    """Record what must separate a statement from the next one.
+
+    Nothing after a ";", a newline after a trailing line comment, else a
+    space. Only used with a dialect, where a statement may end without ";".
+    """
+
+    def __init__(self, seps):
+        self.seps = seps
+
+    def process(self, stmt):
+        tokens = [t for t in stmt.flatten() if not t.is_whitespace]
+        last = tokens[-1] if tokens else None
+        if last is None or last.match(T.Punctuation, ';'):
+            self.seps.append('')
+        elif last.ttype in T.Comment.Single or (
+                last.ttype in T.Comment and last.value.startswith('--')):
+            self.seps.append('\n')
+        else:
+            self.seps.append(' ')
+        return stmt

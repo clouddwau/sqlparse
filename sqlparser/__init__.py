@@ -95,8 +95,23 @@ def format(
                                max_grouping_tokens=max_grouping_tokens)
     options = formatter.validate_options(options)
     stack = formatter.build_filter_stack(stack, options)
+    if dialect is None:
+        stack.postprocess.append(filters.SerializerUnicode())
+        return "".join(stack.run(sql, encoding))
+    # Dialect splitting can end a statement without ";" (T-SQL batches run
+    # together), and the formatters strip the whitespace that separated it
+    # from the next one. Keep the statements apart again.
+    seps: list[str] = []
+    stack.postprocess.append(filters.StatementSeparator(seps))
     stack.postprocess.append(filters.SerializerUnicode())
-    return "".join(stack.run(sql, encoding))
+    parts = list(stack.run(sql, encoding))
+    out = []
+    for i, part in enumerate(parts):
+        out.append(part)
+        if (i + 1 < len(parts) and seps[i] and part and parts[i + 1]
+                and not part[-1].isspace() and not parts[i + 1][0].isspace()):
+            out.append(seps[i])
+    return "".join(out)
 
 
 def split(
