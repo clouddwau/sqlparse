@@ -7,7 +7,6 @@ from sqlparser import tokens as T
 from sqlparser.engine import grouping
 from sqlparser.utils import skip_between
 
-
 # --- bytes input -------------------------------------------------------------
 
 def test_bytes_fallback_does_not_decode_escape_sequences():
@@ -184,3 +183,42 @@ def test_split_begin_block_still_a_block(dialect):
     block = 'BEGIN\n  SELECT 1;\n  SELECT 2;\nEND;'
     assert sqlparser.split(block + '\nSELECT 3;', dialect=dialect) == [
         block, 'SELECT 3;']
+
+
+# --- statements split without ";" keep a separator ---------------------------
+
+@pytest.mark.parametrize('option', ['reindent_aligned', 'strip_whitespace',
+                                    'reindent'])
+@pytest.mark.parametrize('dialect', ['tsql', 'synapse-dedicated',
+                                     'azure-sql'])
+@pytest.mark.parametrize('sql_text', ['select 1 select 2',
+                                      'select 1\nselect 2',
+                                      'select 1   \n\n  select 2'])
+def test_format_dialect_keeps_unterminated_statements_apart(
+        option, dialect, sql_text):
+    out = sqlparser.format(sql_text, dialect=dialect, **{option: True})
+    assert out.split() == ['select', '1', 'select', '2']
+
+
+def test_format_tsql_reindent_aligned_issue():
+    assert sqlparser.format('select 1 select 2', reindent_aligned=True,
+                            dialect='tsql') == 'select 1 select 2'
+
+
+def test_format_dialect_line_comment_ends_with_newline():
+    out = sqlparser.format('select 1 -- c\nselect 2', strip_whitespace=True,
+                           dialect='tsql')
+    assert out == 'select 1 -- c\nselect 2'
+
+
+def test_format_dialect_no_extra_separator_after_semicolon():
+    out = sqlparser.format('select 1; select 2', reindent_aligned=True,
+                           dialect='tsql')
+    assert out == 'select 1;select 2'
+
+
+def test_format_without_dialect_unchanged():
+    f = sqlparser.format
+    assert f('select 1 select 2', reindent_aligned=True) == 'select 1 select 2'
+    assert f('select 1; select 2', reindent_aligned=True) == 'select 1;select 2'
+    assert f('select 1 select 2', reindent=True) == 'select 1\nselect 2'

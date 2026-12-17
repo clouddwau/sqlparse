@@ -1,3 +1,16 @@
+Development Version
+-------------------
+
+Bug Fixes
+
+* With a ``dialect`` that splits statements without ``;`` (T-SQL batches,
+  for example), ``format(..., strip_whitespace=True)``, ``reindent`` and
+  ``reindent_aligned`` no longer glue two statements together.
+  ``format('select 1 select 2', reindent_aligned=True, dialect='tsql')``
+  gave ``select 1select 2``; it now gives ``select 1 select 2``. A line
+  comment at the end of a statement is followed by a newline. Output
+  without a dialect is unchanged (see also sqlparse issue #673).
+
 Release 0.8.0 (Dec 10, 2026)
 ----------------------------
 

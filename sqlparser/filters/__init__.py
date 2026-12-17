@@ -9,6 +9,7 @@ from sqlparser.filters.aligned_indent import AlignedIndentFilter
 from sqlparser.filters.others import (
     SerializerUnicode,
     SpacesAroundOperatorsFilter,
+    StatementSeparator,
     StripCommentsFilter,
     StripTrailingSemicolonFilter,
     StripWhitespaceFilter,
@@ -32,6 +33,7 @@ __all__ = [
     'RightMarginFilter',
     'SerializerUnicode',
     'SpacesAroundOperatorsFilter',
+    'StatementSeparator',
     'StripCommentsFilter',
     'StripTrailingSemicolonFilter',
     'StripWhitespaceFilter',
