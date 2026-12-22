@@ -64,6 +64,11 @@ def delimiter_in_words(n):
     return 'DELIMITER ab\nSELECT ' + 'xab' * n
 
 
+def delimiter_in_operators(n):
+    # One operator to the lexer, "--" not being a comment before a "+".
+    return 'DELIMITER ++\nSELECT ' + '--++' * n
+
+
 SIZES = (1000, 2000, 4000, 8000)
 VECTORS = [
     Vector('tsql without terminators', no_terminators, SIZES, tsql),
@@ -75,8 +80,9 @@ VECTORS = [
     Vector('bteq dot-commands', dot_commands, SIZES, bteq),
     Vector('mysql routines with DELIMITER', delimiter_routines, SIZES, mysql),
     Vector('mysql DELIMITER commands', delimiter_commands, SIZES, mysql),
-    Vector('mysql delimiters inside words', delimiter_in_words,
-           (5000, 10000, 20000, 40000), mysql),
+    Vector('mysql delimiters inside words', delimiter_in_words, SIZES, mysql),
+    Vector('mysql delimiters inside operators', delimiter_in_operators, SIZES,
+           mysql),
 ]
 
 if __name__ == '__main__':

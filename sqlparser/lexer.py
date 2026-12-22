@@ -201,6 +201,7 @@ class Lexer:
                   if self._delimiter_command is not None else None)
 
         iterable = enumerate(text)
+        active = rules
         for pos, char in iterable:
             if client is not None:
                 found = client.match(pos)
@@ -208,8 +209,9 @@ class Lexer:
                     yield from found
                     consume(iterable, sum(len(v) for _, v in found) - 1)
                     continue
+                active = client.rules(pos, rules)
 
-            for rexmatch, action in rules:
+            for rexmatch, action in active:
                 m = rexmatch(text, pos)
 
                 if not m:
@@ -228,23 +230,24 @@ class Lexer:
                     if resolved is None:
                         continue
                     end, ttype = resolved
-                    if client is not None:
-                        end = client.end(ttype, pos, end)
+                    if client is not None and client.cuts(ttype, pos, end):
+                        continue
                     yield ttype, text[pos:end]
                 elif isinstance(action, tokens._TokenType):
-                    if client is not None:
-                        end = client.end(action, pos, end)
-                    yield action, text[pos:end]
+                    if client is not None and client.cuts(action, pos, end):
+                        continue
+                    yield action, m.group()
                 elif action is keywords.PROCESS_AS_KEYWORD:
-                    if client is not None:
-                        end = client.end(tokens.Keyword, pos, end)
-                    yield self.is_keyword(text[pos:end])
+                    if (client is not None
+                            and client.cuts(tokens.Keyword, pos, end)):
+                        continue
+                    yield self.is_keyword(m.group())
 
                 consume(iterable, end - pos - 1)
                 break
             else:
                 if client is not None:
-                    client.end(tokens.Error, pos, pos + 1)
+                    client.cuts(tokens.Error, pos, pos + 1)
                 yield tokens.Error, char
 
 

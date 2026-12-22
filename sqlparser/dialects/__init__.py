@@ -247,8 +247,8 @@ _NOT_SQL = re.compile(r'([/$;@%!~^])\1+[ \t]*(?=[\r\n]|\Z)')
 class _DelimiterState:
     """Finds the delimiter commands of one text, and the delimiters they set.
 
-    The lexer calls :meth:`match` where a token starts and :meth:`end` for
-    each token its own rules find.
+    Where a token starts, the lexer calls :meth:`match`, then tries
+    :meth:`rules`, and asks :meth:`cuts` about each token that a rule finds.
     """
 
     def __init__(self, command, text):
@@ -258,6 +258,12 @@ class _DelimiterState:
         self._blank = True  # only space and comments since the last terminator
         self._line_start = True
         self._in_command = False  # in the rest of the command's line
+        # The next delimiter, known in a token that has one: up to _cut_end
+        # the text is not searched or matched beyond it again, so that a word
+        # with thousands of delimiters takes linear time.
+        self._cut = -1
+        self._cut_end = 0
+        self._limited = None
 
     def match(self, pos):
         """The (ttype, value) pairs of the delimiter or the command at `pos`,
@@ -278,13 +284,49 @@ class _DelimiterState:
         word, space, argument = m.groups()
         self._delimiter = DelimiterCommand.delimiter(argument)
         self._blank = self._in_command = True
+        self._cut, self._cut_end = -1, 0
         return [(tokens.Command, word),
                 *((tokens.Whitespace, c) for c in space),
                 (tokens.Command, argument)]
 
-    def end(self, ttype, pos, end):
-        """The end of the token at `pos`: `end`, or the position of the
-        delimiter in it."""
+    def rules(self, pos, rules):
+        """The lexer's `rules` for the token at `pos`. If :meth:`cuts` is true
+        of the token that one finds, all rules follow again, now matching
+        only the text before the delimiter."""
+        if not self._delimiter_ahead(pos):
+            for rule in rules:
+                yield rule
+                if self._cut > pos:
+                    break
+            else:
+                return
+        if self._limited is None:
+            self._limited = [(rx if _may_contain_delimiter(rx, action)
+                              else self._up_to_cut(rx), action)
+                             for rx, action in rules]
+        yield from self._limited
+
+    def _delimiter_ahead(self, pos):
+        """Whether the token that was cut last goes on at `pos` and has
+        another delimiter."""
+        if pos >= self._cut_end:
+            return False
+        if pos > self._cut:
+            self._cut = self._find(pos, self._cut_end)
+            if self._cut == -1:
+                self._cut_end = 0
+        return self._cut != -1
+
+    def _find(self, start, end):
+        """The first delimiter that starts in ``text[start:end]``, or -1."""
+        delimiter = self._delimiter
+        return self._text.find(delimiter, start, end + len(delimiter) - 1)
+
+    def _up_to_cut(self, match):
+        return lambda text, pos: match(text, pos, self._cut)
+
+    def cuts(self, ttype, pos, end):
+        """Whether a delimiter cuts the token ``text[pos:end]``."""
         text, delimiter = self._text, self._delimiter
         if ttype in tokens.Whitespace or ttype in tokens.Comment:
             if ttype in tokens.Newline or ttype in tokens.Comment.Single:
@@ -292,19 +334,37 @@ class _DelimiterState:
                 self._in_command = False
             elif text.startswith('/*!', pos):  # the server runs its content
                 self._blank = False
-            return end
+            return False
         if self._in_command:
-            return end
-        if (delimiter is not None and ttype not in tokens.String
-                and ttype is not tokens.Literal and text[pos] != '`'):
-            # Only as far as the token goes, so that lexing stays linear.
-            cut = text.find(delimiter, pos + 1, end + len(delimiter) - 1)
+            return False
+        if (delimiter is not None and not _is_quoted(ttype)
+                and text[pos] != '`'):
+            cut = self._find(pos + 1, end)
             if cut != -1:
-                end = cut
+                self._cut, self._cut_end = cut, end
+                return True
         self._line_start = False
         self._blank = (delimiter is None and end - pos == 1
                        and text[pos] == ';')
-        return end
+        return False
+
+
+def _is_quoted(ttype):
+    # tokens.Literal itself is a dollar-quoted string.
+    return ttype in tokens.String or ttype is tokens.Literal
+
+
+def _may_contain_delimiter(match, action):
+    """Whether the tokens of a lexer rule go on past a delimiter: quoted text
+    and comments. `match` is a compiled regex's method or, for rules with
+    state (quoted strings) a function."""
+    pattern = getattr(getattr(match, '__self__', None), 'pattern', None)
+    if pattern is None or pattern.startswith('`'):
+        return True
+    if not isinstance(action, tokens._TokenType):
+        return action is keywords.PROCESS_AS_DELIMITED
+    return (_is_quoted(action) or action in tokens.Comment
+            or action in tokens.Whitespace)
 
 
 # MySQL reads "--" as a comment only before whitespace, a control character or

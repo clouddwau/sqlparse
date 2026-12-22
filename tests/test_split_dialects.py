@@ -3,7 +3,7 @@ statements, line commands and statements without terminators."""
 import pytest
 
 import sqlparser
-from sqlparser import dialects
+from sqlparser import dialects, tokens as T
 from sqlparser.engine.statement_splitter import StatementSplitter
 from sqlparser.lexer import tokenize
 
@@ -430,6 +430,28 @@ def test_mysql_delimiter_command(delimiter):
 def test_mysql_delimiter_may_be_glued_to_the_statement():
     assert_split(f'DELIMITER $$\n{PROC}$$\nSELECT a$$ SELECT b$$', 'mysql', [
         'DELIMITER $$', PROC, '$$', 'SELECT a', '$$', 'SELECT b', '$$'])
+
+
+@pytest.mark.parametrize('delimiter, sql, expected', [
+    ('ab', 'xabyabab1ab', ['x', 'ab', 'y', 'ab', 'ab', '1', 'ab']),
+    ('==', '<==<==>', ['<', '==', '<', '==', '>']),
+    ('go', 'x\'a go\'go"go"go', ["x'a go'", 'go', '"go"', 'go']),
+    ('//', "SELECT AT TIME ZONE 'a//b'//",
+     ["SELECT AT TIME ZONE 'a//b'", '//']),
+])
+def test_mysql_many_delimiters_in_one_token(delimiter, sql, expected):
+    parts = sqlparser.split(f'DELIMITER {delimiter}\n{sql}', dialect='mysql')
+    assert parts == [f'DELIMITER {delimiter}', *expected]
+
+
+def test_mysql_token_before_a_delimiter_is_read_without_it():
+    sql = 'DELIMITER go\nSELECT 1go2go'
+    toks = [(t.ttype, t.value)
+            for s in sqlparser.parse(sql, dialect='mysql')
+            for t in s.flatten() if not t.is_whitespace]
+    assert toks[-4:] == [
+        (T.Number.Integer, '1'), (T.Punctuation, 'go'),
+        (T.Number.Integer, '2'), (T.Punctuation, 'go')]
 
 
 def test_mysql_semicolon_does_not_split_until_the_delimiter_is_reset():
