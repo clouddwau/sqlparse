@@ -53,6 +53,14 @@ def test_split_rules_of_oracle_bteq_and_bigquery():
     assert {'IF', 'WHILE', 'LOOP', 'REPEAT', 'FOR'} <= bq.nested_blocks
 
 
+def test_split_rules_of_mysql_and_teradata():
+    assert dialects.split_rules('mysql').delimiter_command == 'DELIMITER'
+    assert dialects.split_rules('mysql').non_block_begins == frozenset()
+    for d in ('teradata', 'bteq'):
+        assert dialects.split_rules(d).delimiter_command is None
+        assert dialects.split_rules(d).non_block_begins == {'BEGIN LOADING'}
+
+
 def test_split_rules_of_a_profile_dict():
     rules = dialects.split_rules({'lexical': {
         'terminator': {'char': ';', 'required': False},
@@ -335,6 +343,42 @@ def test_from_first_takes_one_select():
         'SELECT d'])
 
 
+@pytest.mark.parametrize('dialect', ['fabric-warehouse', 'bigquery',
+                                     'databricks'])
+@pytest.mark.parametrize('sql,expected', [
+    ('FROM t SELECT a', 'SELECT'),
+    ('/* c */ from t\nselect a', 'SELECT'),
+    ('FROM t WHERE a IN (SELECT 1) SELECT a', 'SELECT'),
+    ('FROM t |> WHERE a > 1 |> LIMIT 5', 'SELECT'),
+    ('WITH x AS (SELECT 1) FROM x |> WHERE a > 1', 'SELECT'),
+    ('WITH x AS (SELECT 1) FROM x SELECT a', 'SELECT'),
+])
+def test_type_of_a_from_first_query(sql, expected, dialect):
+    stmt, = sqlparser.parse(sql, dialect=dialect)
+    assert stmt.get_type() == expected
+
+
+@pytest.mark.parametrize('sql', [
+    'FROM t INSERT OVERWRITE TABLE u SELECT a WHERE a > 1',
+    'FROM (SELECT a FROM t) x INSERT INTO u SELECT a',
+    'FROM t WHERE a IN (SELECT 1) INSERT INTO u SELECT a',
+])
+def test_type_of_a_from_first_insert(sql):
+    stmt, = sqlparser.parse(sql, dialect='databricks')
+    assert stmt.get_type() == 'INSERT'
+    # The same without grouping.
+    stmt, = StatementSplitter('databricks').process(
+        tokenize(sql, dialect='databricks'))
+    assert stmt.get_type() == 'INSERT'
+
+
+def test_type_of_a_from_first_query_without_a_dialect():
+    # As in sqlparse 0.6.1.
+    for sql in ('FROM t SELECT a', 'FROM t |> WHERE a > 1',
+                'WITH x AS (SELECT 1) FROM x |> WHERE a > 1'):
+        assert sqlparser.parse(sql)[0].get_type() == 'UNKNOWN'
+
+
 # --- PostgreSQL, MySQL, Spark and Trino ----------------------------------
 
 @pytest.mark.parametrize('stmt', [
@@ -368,6 +412,105 @@ def test_end_repeat_does_not_close_the_block_around_it(dialect):
     block = ('BEGIN\n  REPEAT\n    SET x = x + 1;\n  UNTIL x > 3\n'
              '  END REPEAT;\n  SELECT 1;\nEND;')
     assert_split(f'{block}\nSELECT 2;', dialect, [block, 'SELECT 2;'])
+
+
+PROC = ('CREATE PROCEDURE p()\nBEGIN\n  DELETE FROM a;\n'
+        '  INSERT INTO a VALUES (1);\nEND')
+
+
+@pytest.mark.parametrize('delimiter', ['//', '$$', '|', ';;', 'go'])
+def test_mysql_delimiter_command(delimiter):
+    assert_split(
+        f'DELIMITER {delimiter}\n{PROC} {delimiter}\n'
+        f'{PROC}\n{delimiter}\nDELIMITER ;\nCALL p(); CALL p();', 'mysql',
+        [f'DELIMITER {delimiter}', PROC, delimiter, PROC, delimiter,
+         'DELIMITER ;', 'CALL p();', 'CALL p();'])
+
+
+def test_mysql_delimiter_may_be_glued_to_the_statement():
+    assert_split(f'DELIMITER $$\n{PROC}$$\nSELECT a$$ SELECT b$$', 'mysql', [
+        'DELIMITER $$', PROC, '$$', 'SELECT a', '$$', 'SELECT b', '$$'])
+
+
+def test_mysql_semicolon_does_not_split_until_the_delimiter_is_reset():
+    # Without a BEGIN block, and with one that is never closed.
+    assert_split('DELIMITER //\nSELECT 1; SELECT 2;\n//\nBEGIN; IF\n//\n'
+                 'DELIMITER ;\nSELECT 3; SELECT 4', 'mysql', [
+                     'DELIMITER //', 'SELECT 1; SELECT 2;', '//', 'BEGIN; IF',
+                     '//', 'DELIMITER ;', 'SELECT 3;', 'SELECT 4'])
+
+
+def test_mysql_delimiter_command_ends_an_unfinished_statement():
+    assert_split(f'USE db\nDELIMITER //\n{PROC}\nDELIMITER ;\nSELECT 1',
+                 'mysql', ['USE db', 'DELIMITER //', PROC, 'DELIMITER ;',
+                           'SELECT 1'])
+
+
+def test_mysqldump_trigger():
+    trigger = ('/*!50003 CREATE TRIGGER t BEFORE INSERT ON a FOR EACH ROW '
+               'BEGIN SET @x = 1; END */')
+    assert_split(f'/*!50003 SET x = 1 */ ;\nDELIMITER ;;\n{trigger};;\n'
+                 'DELIMITER ;\nSELECT 1;', 'mysql', [
+                     '/*!50003 SET x = 1 */ ;', 'DELIMITER ;;', trigger, ';;',
+                     'DELIMITER ;', 'SELECT 1;'])
+
+
+def test_mysql_comments_around_delimiter_commands():
+    assert_split(f"-- r\nDELIMITER // -- it's; //\n{PROC} // -- x\n"
+                 f'/* c */ DELIMITER $$\n-- p\n{PROC}$$', 'mysql', [
+                     "-- r\nDELIMITER // -- it's; //", PROC, '// -- x',
+                     '/* c */ DELIMITER $$', f'-- p\n{PROC}', '$$'])
+
+
+def test_delimiter_command_state_ends_with_the_text():
+    split('DELIMITER //\nSELECT 1', 'mysql')
+    assert_split('SELECT 1; SELECT 2//', 'mysql', ['SELECT 1;', 'SELECT 2//'])
+
+
+def test_strip_semicolon_keeps_the_argument_of_delimiter():
+    sql = 'DELIMITER //\nSELECT 1; //\nDELIMITER ;\nSELECT 2;'
+    assert sqlparser.split(sql, dialect='mysql', strip_semicolon=True) == [
+        'DELIMITER //', 'SELECT 1', '//', 'DELIMITER ;', 'SELECT 2']
+
+
+@pytest.mark.parametrize('options', [
+    {}, {'strip_whitespace': True}, {'strip_comments': True},
+    {'reindent': True}, {'reindent_aligned': True}, {'keyword_case': 'lower'},
+])
+def test_format_keeps_delimiter_commands_on_their_own_line(options):
+    sql = (f'SELECT 1; DELIMITER //\n{PROC} //\nDELIMITER ;\n'
+           'CALL p();CALL p();')
+    out = sqlparser.format(sql, dialect='mysql', **options)
+    assert len(split(out, 'mysql')) == len(split(sql, 'mysql')) == 7
+    lines = out.splitlines()
+    assert lines.count('DELIMITER //') == lines.count('DELIMITER ;') == 1
+    assert sqlparser.format(out, dialect='mysql', **options) == out
+
+
+def test_format_keeps_a_semicolon_apart_from_the_delimiter():
+    sql = 'DELIMITER ;;\nCALL p();\n;;\nDELIMITER ;'
+    out = sqlparser.format(sql, dialect='mysql', strip_whitespace=True)
+    assert out == 'DELIMITER ;;\nCALL p(); ;;\nDELIMITER ;'
+
+
+def test_format_without_options_keeps_delimiter_scripts():
+    sql = f'SELECT 1;\nDELIMITER //\n{PROC} //\nDELIMITER ;\nCALL p();'
+    assert sqlparser.format(sql, dialect='mysql') == sql
+
+
+@pytest.mark.parametrize('dialect', ['teradata', 'teradata-bteq'])
+def test_fastload_begin_loading_opens_no_block(dialect):
+    stmts = ['SESSIONS 4;', 'BEGIN LOADING d.t\n  ERRORFILES d.e1, d.e2;',
+             'DEFINE a (VARCHAR(10)) FILE = f;',
+             'INSERT INTO d.t VALUES (:a);', 'END  LOADING;', 'LOGOFF;']
+    assert_split('\n'.join(stmts), dialect, stmts)
+    proc = 'REPLACE PROCEDURE p()\nBEGIN\n  DELETE FROM t;\nEND;'
+    assert_split(f'{proc}\nSEL 1;', dialect, [proc, 'SEL 1;'])
+
+
+def test_begin_loading_is_a_block_elsewhere():
+    sql = 'BEGIN loading; SELECT 1; END;'
+    assert split(sql, 'bigquery') == [sql]
 
 
 def test_trino_function_with_a_block():

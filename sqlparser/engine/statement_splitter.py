@@ -7,6 +7,7 @@
 
 from sqlparser import sql
 from sqlparser import tokens as T
+from sqlparser.dialects import DelimiterCommand
 
 # Tokens that stay with a statement after its end: spaces and a comment on
 # the same line. Compared by equality, so a newline starts the next
@@ -99,10 +100,14 @@ class StatementSplitter:
       separator, whatever it contains;
     * a line command (a BTEQ dot-command) is a statement of its own that
       ends with its line;
+    * a delimiter command (MySQL's ``DELIMITER //``) is a statement of its own
+      too; until the next one, only the delimiter it sets ends a statement,
+      and it is one of its own, like a batch separator;
     * where statements need no terminator, a statement also ends before a
       keyword that starts the next one;
     * IF, LOOP, FOR and WHILE open a block inside BEGIN ... END only if the
-      profile records an END IF, END LOOP, ... for them.
+      profile records an END IF, END LOOP, ... for them;
+    * some BEGINs open no block (Teradata's ``BEGIN LOADING``).
     """
 
     def __init__(self, dialect=None):
@@ -112,6 +117,7 @@ class StatementSplitter:
                 dialect = dialects.split_rules(dialect)
         self._rules = dialect
         self._line_blank = True
+        self._delimiter = None  # set by a delimiter command; None: ";"
         self._reset()
 
     def _reset(self):
@@ -329,6 +335,12 @@ class StatementSplitter:
 
     # --- dialect splitting ---------------------------------------------------
 
+    @staticmethod
+    def _statement(tokens):
+        stmt = sql.Statement(tokens)
+        stmt.dialect_types = True
+        return stmt
+
     def _process_dialect(self, stream):
         rules = self._rules
         for ttype, value, nxt, eol in _lookahead(stream):
@@ -337,7 +349,7 @@ class StatementSplitter:
                 self._line_cmd = False
                 self.consume_ws = True
             if self.consume_ws and ttype not in EOS_TTYPE:
-                yield sql.Statement(self.tokens)
+                yield self._statement(self.tokens)
                 self._reset()
 
             significant = _significant(ttype)
@@ -346,11 +358,30 @@ class StatementSplitter:
                 if ttype in T.Comment.Single:  # it ends with the line
                     self._line_cmd = False
                     self.consume_ws = True
+            elif (ttype is T.Command and rules.delimiter_command
+                  and value.upper() == rules.delimiter_command):
+                if self._content:
+                    yield self._statement(self.tokens)
+                    self._reset()
+                self.tokens.append(sql.Token(ttype, value))
+                self._content = True
+                self._line_cmd = True
+                if nxt is not None and nxt[0] is T.Command:
+                    self._delimiter = DelimiterCommand.delimiter(nxt[1])
+            elif self._delimiter is not None:
+                if ttype is T.Punctuation and value == self._delimiter:
+                    if self._content:
+                        yield self._statement(self.tokens)
+                        self._reset()
+                    self.consume_ws = True
+                self.tokens.append(sql.Token(ttype, value))
+                if significant or value.startswith('/*!'):
+                    self._content = True  # the server runs a /*! comment
             elif (significant and rules.separator and self._line_blank
                   and eol and _first_word(value) == rules.separator):
                 # Whitespace and comments before it join the separator.
                 if self._content:
-                    yield sql.Statement(self.tokens)
+                    yield self._statement(self.tokens)
                     self._reset()
                 self.tokens.append(sql.Token(ttype, value))
                 self._content = True
@@ -373,7 +404,7 @@ class StatementSplitter:
                 self._line_blank = False
 
         if self.tokens and not all(t.is_whitespace for t in self.tokens):
-            yield sql.Statement(self.tokens)
+            yield self._statement(self.tokens)
 
     def _head_match(self, value):
         """The statement's leading words with `value`'s added, and whether
@@ -426,7 +457,8 @@ class StatementSplitter:
             # BEGIN TRAN: T-SQL lexes TRAN as a name, and 0.6.1 only looks
             # for keywords after BEGIN.
             level_ttype = T.Keyword
-        if not self._ends_repeat(ttype, value, nxt):
+        if not (self._ends_repeat(ttype, value, nxt)
+                or self._opens_nothing(ttype, value, nxt)):
             self.level += self._change_splitlevel(level_ttype, value)
         self.tokens.append(sql.Token(ttype, value))
         if ttype is T.Punctuation and value == ';':
@@ -448,6 +480,12 @@ class StatementSplitter:
                 and nested is not None and 'REPEAT' in nested
                 and self._block_stack[-1:] != ['CASE'])
 
+    def _opens_nothing(self, ttype, value, nxt):
+        """True for a BEGIN that is a statement of its own (BEGIN LOADING)."""
+        plain = self._rules.non_block_begins
+        return (bool(plain) and ttype in T.Keyword and nxt is not None
+                and f'{value} {nxt[1]}'.upper() in plain)
+
     def _cut(self):
         """Yield the statement so far and start the next with what follows
         its last significant token, less the spaces and comment that end
@@ -458,7 +496,7 @@ class StatementSplitter:
             i -= 1
         while i < len(tokens) and tokens[i].ttype in EOS_TTYPE:
             i += 1
-        yield sql.Statement(tokens[:i])
+        yield self._statement(tokens[:i])
         self._reset()
         self.tokens = tokens[i:]
 

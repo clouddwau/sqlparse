@@ -194,6 +194,73 @@ def test_mysql_dashes_need_a_space(sql, comments):
     assert len(found('postgres')) == 1
 
 
+def _delimiters(sql, dialect='mysql'):
+    """The values of the commands and delimiters, with their token type."""
+    return [(tt, v) for tt, v in lexed(sql, dialect)
+            if tt is T.Command or (tt is T.Punctuation and v != ';')]
+
+
+def test_mysql_delimiter_command_tokens():
+    sql = 'delimiter  $$\nSELECT a$$\nDELIMITER ;\nSELECT 1;'
+    assert lexed(sql, 'mysql') == [
+        (T.Command, 'delimiter'), (T.Command, '$$'),
+        (T.Keyword.DML, 'SELECT'), (T.Name, 'a'), (T.Punctuation, '$$'),
+        (T.Command, 'DELIMITER'), (T.Command, ';'),
+        (T.Keyword.DML, 'SELECT'), (T.Number.Integer, '1'),
+        (T.Punctuation, ';')]
+
+
+def test_mysql_delimiter_ends_the_token_it_is_found_in():
+    # The client compares characters, not words, and minds the case.
+    sql = 'DELIMITER go\nEND GO category END_go'
+    assert lexed(sql, 'mysql')[2:] == [
+        (T.Keyword, 'END'), (T.Keyword, 'GO'), (T.Name, 'cate'),
+        (T.Punctuation, 'go'), (T.Name, 'ry'), (T.Name, 'END_'),
+        (T.Punctuation, 'go')]
+    assert lexed('DELIMITER $$\nBEGIN END$$', 'mysql')[-2:] == [
+        (T.Keyword, 'END'), (T.Punctuation, '$$')]
+
+
+@pytest.mark.parametrize('quoted', [
+    "'a // b'", '"//"', '`//`', '/* // */', '/*! // */', '# //\n', '-- //\n',
+    '$$ // $$',
+])
+def test_mysql_delimiter_is_not_found_inside(quoted):
+    sql = f'DELIMITER //\nSELECT {quoted}//'
+    assert _delimiters(sql)[2:] == [(T.Punctuation, '//')]
+
+
+@pytest.mark.parametrize('argument,delimiter', [
+    ("'//'", '//'), ('"$$"', '$$'), ('`|`', '|'), ('// -- c', '//'),
+    ('0123456789abcdef', '0123456789abcde'),  # the client keeps 15
+])
+def test_mysql_delimiter_argument(argument, delimiter):
+    sql = f'DELIMITER {argument}\nSELECT 1 {delimiter}'
+    assert lexed(sql, 'mysql')[-1] == (T.Punctuation, delimiter)
+
+
+@pytest.mark.parametrize('sql', [
+    'SELECT delimiter FROM t',
+    'SELECT a,\ndelimiter , b FROM t',
+    'SELECT a\ndelimiter FROM t',
+    'SELECT a FROM t WHERE\ndelimiter = 1',
+    'SELECT a FROM t WHERE\ndelimiter || b',
+    'DELIMITER',  # no argument
+    'DELIMITER\nSELECT 1',
+    'DELIMITER a\\b',  # the client refuses a backslash
+    'DELIMITER //',
+])
+def test_delimiter_that_is_not_a_command(sql):
+    dialect = 'postgres' if sql == 'DELIMITER //' else 'mysql'
+    assert not [v for tt, v in lexed(sql, dialect)
+                if tt is T.Command and v.upper() == 'DELIMITER']
+
+
+def test_default_lexer_has_no_delimiter_command():
+    sql = 'DELIMITER //\nSELECT 1//'
+    assert not [v for tt, v in tokenize(sql) if tt is T.Command]
+
+
 def test_spark_strings():
     sql = r'''SELECT "say \"hi\"", 'it\'s', r'\d+', `a b` FROM t'''
     assert strings(sql, 'spark') == [
@@ -258,6 +325,9 @@ def _seconds(fn):
     ('postgres', "/* '/*' */* "),
     ('spark', '/*/'),
     ('mysql', '--'),
+    ('mysql', 'DELIMITER ab\n'),
+    ('mysql', 'DELIMITER a\\'),
+    ('mysql', 'DELIMITER ab\nxab'),
 ])
 def test_unclosed_quotes_lex_in_linear_time(dialect, unit):
     def run(n):

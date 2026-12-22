@@ -71,26 +71,32 @@ A dialect also changes where statements end:
   ``ALTER TABLE ... ALTER COLUMN``, ``DROP TABLE IF EXISTS`` and the like.
   A FROM-first query, as in Fabric (``FROM t SELECT a``), is one statement.
   Statements inside ``BEGIN ... END`` stay together.
+* **Delimiter commands.** In ``mysql``, ``DELIMITER //`` is a command of the
+  mysql client: a statement of its own that ends with its line. After it, a
+  statement ends at ``//``, which is returned as a statement of its own, and
+  ``;`` ends none, until ``DELIMITER ;``. As in the client, the delimiter
+  counts anywhere outside quotes and comments, also inside a word
+  (``END$$``).
 * **Blocks.** Inside ``BEGIN ... END``, ``IF``, ``LOOP``, ``FOR`` and
   ``WHILE`` open a nested block only where the dialect closes it with
-  ``END IF``, ``END LOOP``, ... (not in T-SQL).
+  ``END IF``, ``END LOOP``, ... (not in T-SQL). FastLoad's ``BEGIN LOADING``
+  opens none in the Teradata dialects.
 
 Where the profile says that ``/* */`` comments nest (PostgreSQL, Spark,
 Databricks, the T-SQL family), a comment ends at the ``*/`` that matches its
 ``/*``. If there is none, comments end at the first ``*/``, as in the other
 dialects.
 
-The mysql client's ``DELIMITER`` command is not interpreted. A routine with a
-``BEGIN ... END`` body between ``DELIMITER //`` and ``DELIMITER ;`` is not
-cut, but those two lines are returned as part of its statement.
-
 .. code-block:: python
 
    >>> sqlparser.split("TRUNCATE TABLE stg\nINSERT INTO stg SELECT * FROM src\nGO\n", dialect="tsql")
    ['TRUNCATE TABLE stg', 'INSERT INTO stg SELECT * FROM src', 'GO']
+   >>> sqlparser.split("DELIMITER //\nCREATE PROCEDURE p() BEGIN SELECT 1; END//\nDELIMITER ;\nCALL p();", dialect="mysql")
+   ['DELIMITER //', 'CREATE PROCEDURE p() BEGIN SELECT 1; END', '//', 'DELIMITER ;', 'CALL p();']
 
-Separators and line commands are returned so that no text is lost; skip
-them by their text if you don't need them. Whitespace and a comment after
+Separators, line commands, delimiter commands and the delimiters they set
+are returned so that no text is lost; skip them by their text if you don't
+need them. Whitespace and a comment after
 the end of a statement on the same line stay with it, as after a ``;``.
 
 :func:`sqlparser.dialects.split_rules` returns these settings for a

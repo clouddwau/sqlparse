@@ -1,7 +1,7 @@
 {
   "version": "0.2.0",
   "schema_version": "v1",
-  "corpus_sha256": "0dc1f6403a438461cc69721868f75f701421e92d61bbd304955bdf902f5511a1",
+  "corpus_sha256": "dddc9d8df58a4500dc97f8a40b065999f55307e78c12291a4a8ead07523b8433",
   "dialects": {
     "azure-sql": {
       "name": "Azure SQL Database",
@@ -363,6 +363,7 @@
           "required": true
         },
         "batch_separator": null,
+        "delimiter_command": "DELIMITER",
         "block_delimiters": [
           "BEGIN/END",
           "IF/END IF",
@@ -960,6 +961,9 @@
           "FOR/END FOR",
           "CASE/END CASE"
         ],
+        "non_block_begins": [
+          "BEGIN LOADING"
+        ],
         "identifier_case": "insensitive",
         "extra_keywords": [
           "SEL",
@@ -1025,6 +1029,9 @@
           "REPEAT/END REPEAT",
           "FOR/END FOR",
           "CASE/END CASE"
+        ],
+        "non_block_begins": [
+          "BEGIN LOADING"
         ],
         "identifier_case": "insensitive",
         "extra_keywords": [

@@ -92,6 +92,9 @@ class Lexer:
         self.add_keywords(dialects.extra_keywords(dialect))
         self.dialect = dialects.get(dialect)
         self.split_rules = dialects.split_rules(dialect)
+        if self.split_rules.delimiter_command:
+            self._delimiter_command = dialects.DelimiterCommand(
+                self.split_rules.delimiter_command)
 
     def default_initialization(self):
         """Initialize the lexer with default dictionaries.
@@ -118,6 +121,7 @@ class Lexer:
         self._stateful = False
         self.dialect = None
         self.split_rules = None
+        self._delimiter_command = None
         self.nested_comments = False
 
     def set_SQL_REGEX(self, SQL_REGEX):
@@ -192,8 +196,19 @@ class Lexer:
             rules = [(rx.fresh() if hasattr(rx, 'fresh') else rx, tt)
                      for rx, tt in rules]
 
+        # Set only if the text may contain a command such as DELIMITER //.
+        client = (self._delimiter_command.fresh(text)
+                  if self._delimiter_command is not None else None)
+
         iterable = enumerate(text)
         for pos, char in iterable:
+            if client is not None:
+                found = client.match(pos)
+                if found is not None:
+                    yield from found
+                    consume(iterable, sum(len(v) for _, v in found) - 1)
+                    continue
+
             for rexmatch, action in rules:
                 m = rexmatch(text, pos)
 
@@ -213,15 +228,23 @@ class Lexer:
                     if resolved is None:
                         continue
                     end, ttype = resolved
+                    if client is not None:
+                        end = client.end(ttype, pos, end)
                     yield ttype, text[pos:end]
                 elif isinstance(action, tokens._TokenType):
-                    yield action, m.group()
+                    if client is not None:
+                        end = client.end(action, pos, end)
+                    yield action, text[pos:end]
                 elif action is keywords.PROCESS_AS_KEYWORD:
-                    yield self.is_keyword(m.group())
+                    if client is not None:
+                        end = client.end(tokens.Keyword, pos, end)
+                    yield self.is_keyword(text[pos:end])
 
                 consume(iterable, end - pos - 1)
                 break
             else:
+                if client is not None:
+                    client.end(tokens.Error, pos, pos + 1)
                 yield tokens.Error, char
 
 

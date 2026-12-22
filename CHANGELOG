@@ -18,6 +18,14 @@ Enhancements
   PostgreSQL reads ``E'...'`` with backslash escapes and other strings
   without them; MySQL reads ``--`` as a comment only before whitespace, a
   control character or the end of the text, so ``a--1`` is an expression.
+* The mysql client's ``DELIMITER`` command (``mysql`` dialect). The command
+  is a statement of its own, and until the next one statements end at the
+  delimiter it sets, not at ``;``. The delimiter is returned as a statement
+  of its own, as ``GO`` is. ``format()`` keeps the command on its own line.
+* With a ``dialect``, ``Statement.get_type()`` knows statements that start
+  with ``FROM``: ``SELECT`` for ``FROM t SELECT a`` and for a pipe query
+  (``FROM t |> WHERE a > 1``), ``INSERT`` for ``FROM t INSERT INTO u ...``.
+  Without a dialect they stay ``UNKNOWN``.
 * ``sqlparser.dialects.nested_comments()`` says whether a dialect's comments
   nest.
 
@@ -29,6 +37,8 @@ Bug Fixes
 * ``END REPEAT`` no longer closes the ``BEGIN`` block around it in the
   dialects that have ``REPEAT`` (BigQuery, Snowflake, Databricks, Teradata,
   MySQL), which ended the statement too early.
+* FastLoad's ``BEGIN LOADING`` no longer opens a block in the Teradata
+  dialects, which made one statement of everything up to ``END LOADING``.
 * With a ``dialect`` that splits statements without ``;`` (T-SQL batches,
   for example), ``format(..., strip_whitespace=True)``, ``reindent`` and
   ``reindent_aligned`` no longer glue two statements together.

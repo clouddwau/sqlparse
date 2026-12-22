@@ -1517,7 +1517,7 @@
     0
    ],
    "types": [
-    1,
+    2,
     2
    ]
   },
@@ -1533,7 +1533,7 @@
     0
    ],
    "types": [
-    1,
+    2,
     2
    ]
   },
@@ -1640,13 +1640,13 @@
    ],
    "ok": true,
    "split": [
-    1,
-    1,
-    1
+    2,
+    0,
+    0
    ],
    "types": [
-    1,
-    1
+    2,
+    2
    ]
   },
   "sql/mysql/update-join-and-multi-table-delete": {
@@ -2840,13 +2840,13 @@
    ],
    "ok": true,
    "split": [
-    3,
-    1,
-    4
+    7,
+    0,
+    0
    ],
    "types": [
-    3,
-    3
+    7,
+    7
    ]
   },
   "sql/teradata/global-temp-recursive-view": {

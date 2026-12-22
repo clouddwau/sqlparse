@@ -203,6 +203,110 @@ class QQuote(StatefulRule):
         return match
 
 
+class DelimiterCommand:
+    """A client command that sets the statement terminator (``DELIMITER //``
+    in the mysql client).
+
+    It follows add_line() and com_delimiter() in MySQL's client/mysql.cc: the
+    argument is one word, which may be quoted and has no backslash, and the
+    delimiter ends a statement wherever its characters are found outside
+    quotes and comments, also in the middle of a word (``END$$``).
+    """
+
+    #: The client keeps this many characters of a longer delimiter.
+    MAX_LENGTH = 15
+
+    def __init__(self, word):
+        self._word = re.compile(re.escape(word), re.IGNORECASE)
+        self._command = re.compile(
+            rf"({re.escape(word)})([ \t]+)"
+            r"""('[^'\\\s]+'|"[^"\\\s]+"|`[^`\\\s]+`|[^\s\\'"`][^\s\\]*)"""
+            r'(?=\s|$)', re.IGNORECASE)
+
+    def fresh(self, text):
+        """The state of one ``get_tokens`` call, or None if `text` does not
+        contain the word."""
+        if self._word.search(text) is None:
+            return None
+        return _DelimiterState(self._command, text)
+
+    @classmethod
+    def delimiter(cls, argument):
+        """The delimiter that `argument` sets, or None for ``;``."""
+        if argument[0] in '\'"`':
+            argument = argument[1:-1]
+        argument = argument[:cls.MAX_LENGTH]
+        return None if argument == ';' else argument
+
+
+# Arguments no SQL statement can continue with after a name: a command that
+# follows a statement without its ";" (USE db) is told from SQL by them.
+_NOT_SQL = re.compile(r'([/$;@%!~^])\1+[ \t]*(?=[\r\n]|\Z)')
+
+
+class _DelimiterState:
+    """Finds the delimiter commands of one text, and the delimiters they set.
+
+    The lexer calls :meth:`match` where a token starts and :meth:`end` for
+    each token its own rules find.
+    """
+
+    def __init__(self, command, text):
+        self._command = command
+        self._text = text
+        self._delimiter = None  # None: ";"
+        self._blank = True  # only space and comments since the last terminator
+        self._line_start = True
+        self._in_command = False  # in the rest of the command's line
+
+    def match(self, pos):
+        """The (ttype, value) pairs of the delimiter or the command at `pos`,
+        or None if there is neither."""
+        if self._in_command:
+            return None
+        text, delimiter = self._text, self._delimiter
+        if delimiter is not None and text.startswith(delimiter, pos):
+            self._blank = True
+            self._line_start = False
+            return [(tokens.Punctuation, delimiter)]
+        if not (self._blank or self._line_start):
+            return None
+        m = self._command.match(text, pos)
+        if m is None or not (self._blank or delimiter is not None
+                             or _NOT_SQL.match(text, m.start(3))):
+            return None
+        word, space, argument = m.groups()
+        self._delimiter = DelimiterCommand.delimiter(argument)
+        self._blank = self._in_command = True
+        return [(tokens.Command, word),
+                *((tokens.Whitespace, c) for c in space),
+                (tokens.Command, argument)]
+
+    def end(self, ttype, pos, end):
+        """The end of the token at `pos`: `end`, or the position of the
+        delimiter in it."""
+        text, delimiter = self._text, self._delimiter
+        if ttype in tokens.Whitespace or ttype in tokens.Comment:
+            if ttype in tokens.Newline or ttype in tokens.Comment.Single:
+                self._line_start = True
+                self._in_command = False
+            elif text.startswith('/*!', pos):  # the server runs its content
+                self._blank = False
+            return end
+        if self._in_command:
+            return end
+        if (delimiter is not None and ttype not in tokens.String
+                and ttype is not tokens.Literal and text[pos] != '`'):
+            # Only as far as the token goes, so that lexing stays linear.
+            cut = text.find(delimiter, pos + 1, end + len(delimiter) - 1)
+            if cut != -1:
+                end = cut
+        self._line_start = False
+        self._blank = (delimiter is None and end - pos == 1
+                       and text[pos] == ';')
+        return end
+
+
 # MySQL reads "--" as a comment only before whitespace, a control character or
 # the end of the text; "a--1" is a minus minus 1. ETLAtlas records it as "-- ".
 _DASHES_THEN_SPACE = r'--(?=[\s\x00-\x1f]|$)'
@@ -342,6 +446,10 @@ class SplitRules(NamedTuple):
     #: Words X whose blocks close with END X (IF, LOOP, ...), or None if the
     #: profile doesn't record its blocks.
     nested_blocks: frozenset | None
+    #: The client command that sets the terminator (``'DELIMITER'``), or None.
+    delimiter_command: str | None = None
+    #: Pairs of leading words whose BEGIN opens no block (``'BEGIN LOADING'``).
+    non_block_begins: frozenset = frozenset()
 
 
 def _word_sequences(pattern):
@@ -379,12 +487,17 @@ def _split_rules(key):
             for seq in _word_sequences(p)),
         line_commands=tuple(lex.get('line_commands') or ()),
         nested_blocks=nested,
+        delimiter_command=(lex.get('delimiter_command') or '').upper() or None,
+        non_block_begins=frozenset(
+            ' '.join(p.upper().split())
+            for p in lex.get('non_block_begins') or ()),
     )
 
 
 def split_rules(dialect):
     """Return the :class:`SplitRules` of `dialect`, from its profile's
     ``terminator``, ``batch_separator``, ``batch_statements``,
-    ``line_commands`` and ``block_delimiters``.
+    ``line_commands``, ``block_delimiters``, ``delimiter_command`` and
+    ``non_block_begins``.
     """
     return _split_rules(cache_key(dialect))

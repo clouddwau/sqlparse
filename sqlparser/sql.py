@@ -447,6 +447,10 @@ class TokenList(Token):
 class Statement(TokenList):
     """Represents a SQL statement."""
 
+    #: Set on the statements split with a dialect: :meth:`get_type` then
+    #: gives the type of a query that starts with FROM.
+    dialect_types = False
+
     def get_type(self):
         """Returns the type of a statement.
 
@@ -456,6 +460,11 @@ class Statement(TokenList):
 
         Whitespaces and comments at the beginning of the statement
         are ignored.
+
+        With a dialect, a statement that starts with FROM
+        (``FROM t SELECT a``, ``FROM t INSERT INTO u ...``) has the type of
+        its first DML keyword outside parentheses, and "SELECT" without one
+        (``FROM t |> WHERE a > 1``). Without a dialect it is "UNKNOWN".
         """
         token = self.token_first(skip_cm=True)
         if token is None:
@@ -465,6 +474,9 @@ class Statement(TokenList):
 
         elif token.ttype in (T.Keyword.DML, T.Keyword.DDL):
             return token.normalized
+
+        elif self.dialect_types and token.match(T.Keyword, 'FROM'):
+            return self._from_first_type(self.token_index(token))
 
         elif token.ttype == T.Keyword.CTE:
             # The WITH keyword should be followed by either an Identifier or
@@ -479,9 +491,26 @@ class Statement(TokenList):
                     if token is not None \
                             and token.ttype == T.Keyword.DML:
                         return token.normalized
+                    if (self.dialect_types and token is not None
+                            and token.match(T.Keyword, 'FROM')):
+                        return self._from_first_type(tidx)
 
         # Hmm, probably invalid syntax, so return unknown.
         return 'UNKNOWN'
+
+    def _from_first_type(self, idx):
+        """The type of the query whose FROM is the token at `idx`."""
+        level = 0
+        for group in self.tokens[idx:]:
+            for token in group.flatten():
+                if token.ttype is T.Punctuation:
+                    if token.value == '(':
+                        level += 1
+                    elif token.value == ')':
+                        level -= 1
+                elif token.ttype is T.Keyword.DML and level <= 0:
+                    return token.normalized
+        return 'SELECT'
 
 
 class Identifier(NameAliasMixin, TokenList):
