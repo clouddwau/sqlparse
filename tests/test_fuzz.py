@@ -36,6 +36,8 @@ FRAGMENTS = [
     'GO 2', '\nGO\n', '\n/\n', '\n.X ', 'CREATE PROCEDURE', 'PROC',
     'OR ALTER', 'TRUNCATE', 'EXEC', 'DENY', 'RAISERROR', 'RENAME', 'TRAN',
     'TRY', 'CATCH', 'ELSE', 'THEN', 'REFERENCES', 'ROWS', 'FETCH',
+    'DELIMITER', '\nDELIMITER //\n', 'DELIMITER $$\n', '\nDELIMITER ;\n',
+    "delimiter 'a' ", ';;', '/*!50003 a */', 'BEGIN LOADING',
     # names, numbers, literals
     't', 'a', 'b.c', 'x1', '*', 'a.*', '1', '1.5', '1e3', '.5', '0x1F',
     "'s'", "''", '"q"', '`b`', '[n]', "N'u'", "E'e'", "q'[o]'", "r'r'",

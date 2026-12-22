@@ -1,7 +1,39 @@
 {
- "sqlparser": "0.7.0 (profiles 0.1.0)",
+ "sqlparser": "0.9.0 (profiles 0.2.0)",
  "units": {
   "etl/adf-mapping-dataflow/derive-aggregate-sink#query": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/adf-mapping-dataflow/inline-sql-drift-params#query": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/adf-mapping-dataflow/legacy-script-segment-lookup#query": {
    "lexical": [
     0,
     0
@@ -97,7 +129,343 @@
     2
    ]
   },
+  "etl/adf/regional-fanout-orders#audit": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/adf/regional-fanout-orders#lookup": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/adf/regional-fanout-orders#pre-copy": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/adf/regional-fanout-orders#source-query": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
   "etl/datastage/dsx-connector-sql#source": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/datastage/dsx-invoice-facts-sequence#agg": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/datastage/dsx-invoice-facts-sequence#source": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/datastage/dsx-sequence-stage-variables#source": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/dbt/ephemeral-cte-inlined#customer_value": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/dbt/ephemeral-cte-inlined#repeat_buyers": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/dbt/incremental-is-incremental#daily_revenue": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/dbt/incremental-is-incremental#orders_incremental": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/dbt/macros-jinja-loop#order_status_amounts": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/dbt/macros-jinja-loop#payments_usd": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/dbt/ref-chain-staging-marts#customer_totals": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/dbt/ref-chain-staging-marts#fct_orders": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/dbt/ref-chain-staging-marts#stg_customers": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/dbt/ref-chain-staging-marts#stg_orders": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/dbt/snapshot-timestamp#current_customers": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/dbt/snapshot-timestamp#customers_snapshot": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/dbt/sources-identifier-database#account_regions": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/dbt/sources-identifier-database#stg_accounts": {
    "lexical": [
     0,
     0
@@ -177,6 +545,70 @@
     1
    ]
   },
+  "etl/informatica-idmc/region-sales-connections-package#lookup": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/informatica-idmc/region-sales-connections-package#post-sql": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/informatica-idmc/region-sales-connections-package#pre-sql": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/informatica-idmc/region-sales-connections-package#source": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
   "etl/informatica-powercenter/sq-override-lookup-pre-sql#lookup": {
    "lexical": [
     0,
@@ -225,6 +657,102 @@
     1
    ]
   },
+  "etl/informatica-powercenter/upsert-customer-update-strategy#lookup": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/informatica-powercenter/upsert-customer-update-strategy#post-sql": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/informatica-powercenter/upsert-customer-update-strategy#sq-query": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/matillion/incremental-product-revenue#advance": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/matillion/incremental-product-revenue#recent": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/matillion/incremental-product-revenue#scalar": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
   "etl/matillion/orchestration-and-transformation#check": {
    "lexical": [
     0,
@@ -241,7 +769,7 @@
     1
    ]
   },
-  "etl/matillion/orchestration-and-transformation#input": {
+  "etl/matillion/orchestration-and-transformation#query": {
    "lexical": [
     0,
     0
@@ -258,6 +786,54 @@
    ]
   },
   "etl/matillion/orchestration-and-transformation#truncate": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/matillion/scalar-schema-calc-aggregate#join": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/matillion/scalar-schema-calc-aggregate#log": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/matillion/scalar-schema-calc-aggregate#scalar": {
    "lexical": [
     0,
     0
@@ -321,6 +897,54 @@
     1
    ]
   },
+  "etl/ssis/derived-column-property-expression#clear": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/ssis/derived-column-property-expression#lookup": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/ssis/derived-column-property-expression#source": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
   "etl/ssis/execute-sql-go-parameters#refresh": {
    "lexical": [
     0,
@@ -335,6 +959,86 @@
    "types": [
     2,
     2
+   ]
+  },
+  "etl/ssis/returns-connection-expression#clear": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/ssis/returns-connection-expression#source": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/synapse-pipelines/pool-feed-refresh#archive": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/synapse-pipelines/pool-feed-refresh#pre-copy": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "etl/synapse-pipelines/pool-feed-refresh#source-query": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
    ]
   },
   "etl/synapse-pipelines/sqlscript-and-pool-sproc#script": {
@@ -353,7 +1057,151 @@
     1
    ]
   },
+  "sql/azure-sql/at-time-zone-shipments": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/azure-sql/bulk-insert-csv-blob": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/azure-sql/bulk-insert-then-merge": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    3,
+    0,
+    0
+   ],
+   "types": [
+    3,
+    3
+   ]
+  },
   "sql/azure-sql/cross-apply-openjson": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/azure-sql/elastic-query-join-local-remote": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    3,
+    0,
+    0
+   ],
+   "types": [
+    3,
+    3
+   ]
+  },
+  "sql/azure-sql/elastic-query-rdbms-external-table": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    3,
+    0,
+    0
+   ],
+   "types": [
+    3,
+    3
+   ]
+  },
+  "sql/azure-sql/grant-revoke-schema-load": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    3,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    3
+   ]
+  },
+  "sql/azure-sql/mixed-join-values-select-into": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/azure-sql/percentile-within-group": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/azure-sql/string-line-continuation-load-log": {
    "lexical": [
     0,
     0
@@ -481,6 +1329,22 @@
     3
    ]
   },
+  "sql/bigquery/script-temp-recursive-execute-immediate": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    4,
+    0,
+    0
+   ],
+   "types": [
+    4,
+    4
+   ]
+  },
   "sql/bigquery/unnest-wildcard-tables": {
    "lexical": [
     0,
@@ -495,6 +1359,22 @@
    "types": [
     1,
     1
+   ]
+  },
+  "sql/bigquery/wildcard-unnest-array-struct-rollup": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
    ]
   },
   "sql/databricks/ctas-delta-replace": {
@@ -545,6 +1425,38 @@
     1
    ]
   },
+  "sql/databricks/materialized-view-refresh": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    2
+   ]
+  },
+  "sql/databricks/time-travel-overwrite-directory-optimize": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    3,
+    0,
+    0
+   ],
+   "types": [
+    3,
+    3
+   ]
+  },
   "sql/databricks/view-qualify-backticks": {
    "lexical": [
     1,
@@ -593,6 +1505,166 @@
     1
    ]
   },
+  "sql/fabric-warehouse/from-first-insert-group-by-all": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/fabric-warehouse/group-by-all-view-from-first": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/mysql/backticks-hash-comments-and-quotes": {
+   "lexical": [
+    4,
+    5
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/mysql/cte-window-ctas": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/mysql/insert-on-duplicate-key-update": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/mysql/json-table-items": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/mysql/recursive-cte-calendar": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/mysql/replace-into-and-insert-ignore": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/mysql/stored-procedure-delimiter": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/mysql/update-join-and-multi-table-delete": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
   "sql/oracle/concat-comment-no-space": {
    "lexical": [
     3,
@@ -607,6 +1679,38 @@
    "types": [
     3,
     3
+   ]
+  },
+  "sql/oracle/connect-by-ctas-path": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/oracle/connect-by-insert-rollup": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
    ]
   },
   "sql/oracle/create-procedure-declarations": {
@@ -625,6 +1729,54 @@
     2
    ]
   },
+  "sql/oracle/dblink-insert-select": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/oracle/dblink-synonym-merge": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/oracle/execute-immediate-using-bind": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
   "sql/oracle/insert-all-q-quote": {
    "lexical": [
     1,
@@ -641,6 +1793,118 @@
     1
    ]
   },
+  "sql/oracle/insert-all-unconditional-control": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    3,
+    0,
+    0
+   ],
+   "types": [
+    3,
+    3
+   ]
+  },
+  "sql/oracle/insert-first-cte-routing": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/oracle/merge-delete-union-source": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/oracle/merge-delete-where": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/oracle/mixed-join-case-control": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/oracle/package-spec-body-refresh": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    3,
+    0,
+    0
+   ],
+   "types": [
+    3,
+    3
+   ]
+  },
+  "sql/oracle/package-update-delete-constant": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    3,
+    0,
+    0
+   ],
+   "types": [
+    3,
+    3
+   ]
+  },
   "sql/oracle/plsql-block-slash": {
    "lexical": [
     0,
@@ -655,6 +1919,230 @@
    "types": [
     1,
     1
+   ]
+  },
+  "sql/oracle/q-quote-delimiters": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/oracle/subquery-factoring-org-paths": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/oracle/synonym-over-view": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    3,
+    0,
+    0
+   ],
+   "types": [
+    3,
+    3
+   ]
+  },
+  "sql/oracle/synonym-read-write": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    3,
+    0,
+    0
+   ],
+   "types": [
+    3,
+    3
+   ]
+  },
+  "sql/postgres/ctas-window-then-insert": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/postgres/cte-insert-select": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/postgres/dollar-quoted-function-and-do-block": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    3,
+    0,
+    0
+   ],
+   "types": [
+    3,
+    3
+   ]
+  },
+  "sql/postgres/insert-on-conflict-upsert": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/postgres/lateral-unnest-jsonb-elements": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/postgres/merge-matched-delete-insert": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/postgres/quoted-identifiers-escapes-nested-comments": {
+   "lexical": [
+    2,
+    4
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/postgres/temp-table-transaction-script": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    4,
+    0,
+    0
+   ],
+   "types": [
+    4,
+    4
+   ]
+  },
+  "sql/postgres/update-from-and-delete-returning-cte": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/postgres/views-and-materialized-views": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    4,
+    0,
+    0
+   ],
+   "types": [
+    3,
+    4
    ]
   },
   "sql/redshift/begin-transaction-modes": {
@@ -691,7 +2179,7 @@
   },
   "sql/redshift/posix-pattern-operators": {
    "lexical": [
-    2,
+    4,
     4
    ],
    "ok": true,
@@ -721,6 +2209,22 @@
     3
    ]
   },
+  "sql/redshift/spectrum-insert-unload-mv": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    6,
+    0,
+    0
+   ],
+   "types": [
+    4,
+    6
+   ]
+  },
   "sql/redshift/spectrum-super-navigation": {
    "lexical": [
     0,
@@ -735,6 +2239,38 @@
    "types": [
     2,
     2
+   ]
+  },
+  "sql/redshift/super-listagg-regex-bracket": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/redshift/temp-stage-copy-merge-update": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    6,
+    0,
+    0
+   ],
+   "types": [
+    6,
+    6
    ]
   },
   "sql/redshift/timestamptz-cast-alias": {
@@ -805,6 +2341,38 @@
    "lexical": [
     0,
     1
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/snowflake/copy-transform-flatten-temp": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    4,
+    0,
+    0
+   ],
+   "types": [
+    4,
+    4
+   ]
+  },
+  "sql/snowflake/execute-immediate-block-recursive-view": {
+   "lexical": [
+    0,
+    0
    ],
    "ok": true,
    "split": [
@@ -897,6 +2465,22 @@
     2
    ]
   },
+  "sql/snowflake/procedure-dollar-body-call": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
   "sql/snowflake/select-list-scalar-aliases": {
    "lexical": [
     3,
@@ -945,6 +2529,134 @@
     3
    ]
   },
+  "sql/spark/backticks-raw-strings-nested-comments": {
+   "lexical": [
+    4,
+    5
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/spark/higher-order-functions": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/spark/insert-overwrite-cte": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/spark/lateral-view-explode-inline": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/spark/merge-into-delta-not-matched-by-source": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/spark/pivot-ctas": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/spark/set-update-delete-script": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    3,
+    0,
+    0
+   ],
+   "types": [
+    3,
+    3
+   ]
+  },
+  "sql/spark/temp-view-ctas-using-parquet": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    3,
+    0,
+    0
+   ],
+   "types": [
+    3,
+    3
+   ]
+  },
   "sql/synapse-dedicated/copy-into-from-lake": {
    "lexical": [
     0,
@@ -977,6 +2689,38 @@
     3
    ]
   },
+  "sql/synapse-dedicated/ctas-replicate-and-partition": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/synapse-dedicated/external-table-ctas-round-robin": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    4,
+    0,
+    0
+   ],
+   "types": [
+    4,
+    4
+   ]
+  },
   "sql/synapse-serverless/cetas-external-objects": {
    "lexical": [
     0,
@@ -991,6 +2735,38 @@
    "types": [
     3,
     3
+   ]
+  },
+  "sql/synapse-serverless/cetas-filepath-filename": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/synapse-serverless/external-table-and-filename-view": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    4,
+    0,
+    0
+   ],
+   "types": [
+    4,
+    4
    ]
   },
   "sql/synapse-serverless/openrowset-csv-with-schema": {
@@ -1041,6 +2817,70 @@
     11
    ]
   },
+  "sql/teradata-bteq/import-repeat-goto-label": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    12,
+    0,
+    0
+   ],
+   "types": [
+    11,
+    12
+   ]
+  },
+  "sql/teradata/fastload-define-insert": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    7,
+    0,
+    0
+   ],
+   "types": [
+    7,
+    7
+   ]
+  },
+  "sql/teradata/global-temp-recursive-view": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    3,
+    0,
+    0
+   ],
+   "types": [
+    3,
+    3
+   ]
+  },
+  "sql/teradata/mload-layout-apply": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    12,
+    0,
+    0
+   ],
+   "types": [
+    12,
+    12
+   ]
+  },
   "sql/teradata/multiset-copy-definition": {
    "lexical": [
     0,
@@ -1057,6 +2897,54 @@
     2
    ]
   },
+  "sql/teradata/recursive-view-aggregate": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/teradata/volatile-ctas-merge": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/teradata/volatile-set-update-from": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    3,
+    0,
+    0
+   ],
+   "types": [
+    3,
+    3
+   ]
+  },
   "sql/teradata/volatile-table-short-keywords": {
    "lexical": [
     2,
@@ -1071,6 +2959,150 @@
    "types": [
     1,
     2
+   ]
+  },
+  "sql/trino/create-or-replace-view-security-definer": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/trino/cross-join-unnest": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    3,
+    0,
+    0
+   ],
+   "types": [
+    3,
+    3
+   ]
+  },
+  "sql/trino/ctas-with-properties-group-by-position": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/trino/filter-aggregates-and-rank": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/trino/lambda-array-functions": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
+  "sql/trino/merge-iceberg-upsert": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/trino/three-part-quoted-names-and-literals": {
+   "lexical": [
+    3,
+    4
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/trino/union-all-values-constructor": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/trino/use-update-delete-script": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    3,
+    0,
+    0
+   ],
+   "types": [
+    3,
+    3
    ]
   },
   "sql/tsql/apply-derived-tables": {
@@ -1217,6 +3249,22 @@
     3
    ]
   },
+  "sql/tsql/merge-output-audit": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
   "sql/tsql/merge-scd1": {
    "lexical": [
     0,
@@ -1233,6 +3281,54 @@
     1
    ]
   },
+  "sql/tsql/mixed-join-comma-after-join": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/tsql/openjson-default-schema": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
+   ]
+  },
+  "sql/tsql/select-into-cte-union": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    2,
+    0,
+    0
+   ],
+   "types": [
+    2,
+    2
+   ]
+  },
   "sql/tsql/select-list-expressions": {
    "lexical": [
     0,
@@ -1247,6 +3343,22 @@
    "types": [
     2,
     2
+   ]
+  },
+  "sql/tsql/string-agg-within-group": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    1,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    1
    ]
   },
   "sql/tsql/string-line-continuation": {
@@ -1281,6 +3393,22 @@
     3
    ]
   },
+  "sql/tsql/transaction-truncate-dynamic-reload": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    6,
+    0,
+    0
+   ],
+   "types": [
+    6,
+    6
+   ]
+  },
   "sql/tsql/update-set-case": {
    "lexical": [
     2,
@@ -1311,6 +3439,22 @@
    "types": [
     1,
     1
+   ]
+  },
+  "sql/tsql/view-grant-revoke": {
+   "lexical": [
+    0,
+    0
+   ],
+   "ok": true,
+   "split": [
+    3,
+    0,
+    0
+   ],
+   "types": [
+    1,
+    3
    ]
   }
  }

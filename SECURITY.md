@@ -10,7 +10,7 @@ Only the latest release gets security fixes. There is no major version yet.
 
 | Version | Supported |
 |---|---|
-| latest 0.7.x | yes |
+| latest release | yes |
 | older | no |
 | upstream `sqlparse` (any version) | no: report those to upstream, or check whether this fork already fixes it |
 

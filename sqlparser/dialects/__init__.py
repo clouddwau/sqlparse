@@ -33,8 +33,8 @@ ALIASES = {
     'azuresql': 'azure-sql',
     'fabric': 'fabric-warehouse',
     'synapse': 'synapse-dedicated',
-    'spark': 'databricks',
-    'sparksql': 'databricks',
+    'postgresql': 'postgres',
+    'sparksql': 'spark',
     'bteq': 'teradata-bteq',
 }
 
@@ -107,10 +107,13 @@ class QuotedString(StatefulRule):
     starting there lines up with it again one character later. So after the
     first failure the rule stops scanning, which keeps input with thousands of
     unclosed quotes linear instead of quadratic.
+
+    With `need_prefix` the literal only matches with one of its `prefixes`
+    (PostgreSQL's ``E'...'``, whose escapes differ from a plain ``'...'``).
     """
 
     def __init__(self, quote, ttype, doubled=False, backslash=False,
-                 prefixes=(), triple=False):
+                 prefixes=(), triple=False, need_prefix=False):
         self.quote = quote * 3 if triple else quote
         self.ttype = ttype
         q = re.escape(quote)
@@ -131,13 +134,19 @@ class QuotedString(StatefulRule):
         if prefixes:
             choice = '|'.join(re.escape(p) for p in
                               sorted(prefixes, key=len, reverse=True))
-            prefix = f'(?:(?<![\\w$])(?i:{choice}))?'
+            prefix = f'(?:(?<![\\w$])(?i:{choice}))'
+            if not need_prefix:
+                prefix += '?'
         self.pattern = prefix + core
         self._rx = re.compile(self.pattern)
+        # Where a failed match means an unclosed literal. A plain quote is
+        # not one for a rule that needs its prefix.
+        self._opener = re.compile(
+            (prefix if need_prefix else '') + re.escape(self.quote))
 
     def fresh(self):
         rx_match = self._rx.match
-        opener = self.quote
+        opener_match = self._opener.match
         dead = False
 
         def match(text, pos):
@@ -145,7 +154,7 @@ class QuotedString(StatefulRule):
             if dead:
                 return None
             m = rx_match(text, pos)
-            if m is None and text.startswith(opener, pos):
+            if m is None and opener_match(text, pos):
                 dead = True
             return m
         return match
@@ -194,6 +203,173 @@ class QQuote(StatefulRule):
         return match
 
 
+class DelimiterCommand:
+    """A client command that sets the statement terminator (``DELIMITER //``
+    in the mysql client).
+
+    It follows add_line() and com_delimiter() in MySQL's client/mysql.cc: the
+    argument is one word, which may be quoted and has no backslash, and the
+    delimiter ends a statement wherever its characters are found outside
+    quotes and comments, also in the middle of a word (``END$$``).
+    """
+
+    #: The client keeps this many characters of a longer delimiter.
+    MAX_LENGTH = 15
+
+    def __init__(self, word):
+        self._word = re.compile(re.escape(word), re.IGNORECASE)
+        self._command = re.compile(
+            rf"({re.escape(word)})([ \t]+)"
+            r"""('[^'\\\s]+'|"[^"\\\s]+"|`[^`\\\s]+`|[^\s\\'"`][^\s\\]*)"""
+            r'(?=\s|$)', re.IGNORECASE)
+
+    def fresh(self, text):
+        """The state of one ``get_tokens`` call, or None if `text` does not
+        contain the word."""
+        if self._word.search(text) is None:
+            return None
+        return _DelimiterState(self._command, text)
+
+    @classmethod
+    def delimiter(cls, argument):
+        """The delimiter that `argument` sets, or None for ``;``."""
+        if argument[0] in '\'"`':
+            argument = argument[1:-1]
+        argument = argument[:cls.MAX_LENGTH]
+        return None if argument == ';' else argument
+
+
+# Arguments no SQL statement can continue with after a name: a command that
+# follows a statement without its ";" (USE db) is told from SQL by them.
+_NOT_SQL = re.compile(r'([/$;@%!~^])\1+[ \t]*(?=[\r\n]|\Z)')
+
+
+class _DelimiterState:
+    """Finds the delimiter commands of one text, and the delimiters they set.
+
+    Where a token starts, the lexer calls :meth:`match`, then tries
+    :meth:`rules`, and asks :meth:`cuts` about each token that a rule finds.
+    """
+
+    def __init__(self, command, text):
+        self._command = command
+        self._text = text
+        self._delimiter = None  # None: ";"
+        self._blank = True  # only space and comments since the last terminator
+        self._line_start = True
+        self._in_command = False  # in the rest of the command's line
+        # The next delimiter, known in a token that has one: up to _cut_end
+        # the text is not searched or matched beyond it again, so that a word
+        # with thousands of delimiters takes linear time.
+        self._cut = -1
+        self._cut_end = 0
+        self._limited = None
+
+    def match(self, pos):
+        """The (ttype, value) pairs of the delimiter or the command at `pos`,
+        or None if there is neither."""
+        if self._in_command:
+            return None
+        text, delimiter = self._text, self._delimiter
+        if delimiter is not None and text.startswith(delimiter, pos):
+            self._blank = True
+            self._line_start = False
+            return [(tokens.Punctuation, delimiter)]
+        if not (self._blank or self._line_start):
+            return None
+        m = self._command.match(text, pos)
+        if m is None or not (self._blank or delimiter is not None
+                             or _NOT_SQL.match(text, m.start(3))):
+            return None
+        word, space, argument = m.groups()
+        self._delimiter = DelimiterCommand.delimiter(argument)
+        self._blank = self._in_command = True
+        self._cut, self._cut_end = -1, 0
+        return [(tokens.Command, word),
+                *((tokens.Whitespace, c) for c in space),
+                (tokens.Command, argument)]
+
+    def rules(self, pos, rules):
+        """The lexer's `rules` for the token at `pos`. If :meth:`cuts` is true
+        of the token that one finds, all rules follow again, now matching
+        only the text before the delimiter."""
+        if not self._delimiter_ahead(pos):
+            for rule in rules:
+                yield rule
+                if self._cut > pos:
+                    break
+            else:
+                return
+        if self._limited is None:
+            self._limited = [(rx if _may_contain_delimiter(rx, action)
+                              else self._up_to_cut(rx), action)
+                             for rx, action in rules]
+        yield from self._limited
+
+    def _delimiter_ahead(self, pos):
+        """Whether the token that was cut last goes on at `pos` and has
+        another delimiter."""
+        if pos >= self._cut_end:
+            return False
+        if pos > self._cut:
+            self._cut = self._find(pos, self._cut_end)
+            if self._cut == -1:
+                self._cut_end = 0
+        return self._cut != -1
+
+    def _find(self, start, end):
+        """The first delimiter that starts in ``text[start:end]``, or -1."""
+        delimiter = self._delimiter
+        return self._text.find(delimiter, start, end + len(delimiter) - 1)
+
+    def _up_to_cut(self, match):
+        return lambda text, pos: match(text, pos, self._cut)
+
+    def cuts(self, ttype, pos, end):
+        """Whether a delimiter cuts the token ``text[pos:end]``."""
+        text, delimiter = self._text, self._delimiter
+        if ttype in tokens.Whitespace or ttype in tokens.Comment:
+            if ttype in tokens.Newline or ttype in tokens.Comment.Single:
+                self._line_start = True
+                self._in_command = False
+            elif text.startswith('/*!', pos):  # the server runs its content
+                self._blank = False
+            return False
+        if self._in_command:
+            return False
+        if (delimiter is not None and not _is_quoted(ttype)
+                and text[pos] != '`'):
+            cut = self._find(pos + 1, end)
+            if cut != -1:
+                self._cut, self._cut_end = cut, end
+                return True
+        self._line_start = False
+        self._blank = (delimiter is None and end - pos == 1
+                       and text[pos] == ';')
+        return False
+
+
+def _is_quoted(ttype):
+    # tokens.Literal itself is a dollar-quoted string.
+    return ttype in tokens.String or ttype is tokens.Literal
+
+
+def _may_contain_delimiter(match, action):
+    """Whether the tokens of a lexer rule go on past a delimiter: quoted text
+    and comments. `match` is a compiled regex's method or, for rules with
+    state (quoted strings) a function."""
+    pattern = getattr(getattr(match, '__self__', None), 'pattern', None)
+    if pattern is None or pattern.startswith('`'):
+        return True
+    if not isinstance(action, tokens._TokenType):
+        return action is keywords.PROCESS_AS_DELIMITED
+    return (_is_quoted(action) or action in tokens.Comment
+            or action in tokens.Whitespace)
+
+
+# MySQL reads "--" as a comment only before whitespace, a control character or
+# the end of the text; "a--1" is a minus minus 1. ETLAtlas records it as "-- ".
+_DASHES_THEN_SPACE = r'--(?=[\s\x00-\x1f]|$)'
 _LINE_END = r'.*?(\r\n|\r|\n|$)'
 _DEFAULT_SINGLE = r"'(''|\\'|[^'])*'"
 _DEFAULT_DOUBLE = (r'"(""|\\"|[^"])*"', r'(""|".*?[^\\]")')
@@ -236,6 +412,12 @@ def sql_regex(dialect):
                 backslash=e['backslash']))
         if any(q.lower().startswith("q'") for q in quotes):
             string_rules.append(QQuote())
+        if (escapes is not None and '\\' not in escapes
+                and 'E' in (p.upper() for p in prefixes)):
+            # E'...' takes backslash escapes where '...' does not.
+            string_rules.append(QuotedString(
+                "'", tokens.String.Single, doubled=True, backslash=True,
+                prefixes=('E',), need_prefix=True))
         if escapes is not None:
             # Without recorded escapes the default single-quote rule stays.
             string_rules.append(QuotedString(
@@ -250,13 +432,14 @@ def sql_regex(dialect):
                 '"', tokens.String.Symbol, doubled=True))
 
     def comment_rules():
-        markers = [c for c in comments if c in ('--', '#', '//')]
+        markers = [c for c in comments if c in ('--', '-- ', '#', '//')]
         if not markers:
             return []
         rules = []
         if '--' in markers:
             rules.append((r'--\+' + _LINE_END, tokens.Comment.Single.Hint))
-        alts = '|'.join(re.escape(m) for m in markers)
+        alts = '|'.join(_DASHES_THEN_SPACE if m == '-- ' else re.escape(m)
+                        for m in markers)
         rules.append((f'(?:{alts})' + _LINE_END, tokens.Comment.Single))
         return rules
 
@@ -295,6 +478,11 @@ def sql_regex(dialect):
     return out
 
 
+def nested_comments(dialect):
+    """True if the profile says that ``/* */`` comments nest."""
+    return bool(get(dialect)['lexical'].get('nested_comments'))
+
+
 def extra_keywords(dialect):
     """The profile's extra keywords as a keyword dict (single words only)."""
     words = get(dialect)['lexical'].get('extra_keywords') or []
@@ -318,6 +506,10 @@ class SplitRules(NamedTuple):
     #: Words X whose blocks close with END X (IF, LOOP, ...), or None if the
     #: profile doesn't record its blocks.
     nested_blocks: frozenset | None
+    #: The client command that sets the terminator (``'DELIMITER'``), or None.
+    delimiter_command: str | None = None
+    #: Pairs of leading words whose BEGIN opens no block (``'BEGIN LOADING'``).
+    non_block_begins: frozenset = frozenset()
 
 
 def _word_sequences(pattern):
@@ -355,12 +547,17 @@ def _split_rules(key):
             for seq in _word_sequences(p)),
         line_commands=tuple(lex.get('line_commands') or ()),
         nested_blocks=nested,
+        delimiter_command=(lex.get('delimiter_command') or '').upper() or None,
+        non_block_begins=frozenset(
+            ' '.join(p.upper().split())
+            for p in lex.get('non_block_begins') or ()),
     )
 
 
 def split_rules(dialect):
     """Return the :class:`SplitRules` of `dialect`, from its profile's
     ``terminator``, ``batch_separator``, ``batch_statements``,
-    ``line_commands`` and ``block_delimiters``.
+    ``line_commands``, ``block_delimiters``, ``delimiter_command`` and
+    ``non_block_begins``.
     """
     return _split_rules(cache_key(dialect))

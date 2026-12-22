@@ -28,6 +28,9 @@ class Lexer:
     _dialect_instances = {}
     _dialect_lock = Lock()
 
+    # Whether /* */ comments nest; set from the profile of a dialect.
+    nested_comments = False
+
     # Development notes:
     # - This class is prepared to be able to support additional SQL dialects
     #   in the future by adding additional functions that take the place of
@@ -85,9 +88,13 @@ class Lexer:
         from sqlparser import dialects
         self.default_initialization()
         self.set_SQL_REGEX(dialects.sql_regex(dialect))
+        self.nested_comments = dialects.nested_comments(dialect)
         self.add_keywords(dialects.extra_keywords(dialect))
         self.dialect = dialects.get(dialect)
         self.split_rules = dialects.split_rules(dialect)
+        if self.split_rules.delimiter_command:
+            self._delimiter_command = dialects.DelimiterCommand(
+                self.split_rules.delimiter_command)
 
     def default_initialization(self):
         """Initialize the lexer with default dictionaries.
@@ -114,6 +121,8 @@ class Lexer:
         self._stateful = False
         self.dialect = None
         self.split_rules = None
+        self._delimiter_command = None
+        self.nested_comments = False
 
     def set_SQL_REGEX(self, SQL_REGEX):
         """Set the list of regex that will parse the SQL."""
@@ -178,7 +187,8 @@ class Lexer:
         else:
             raise TypeError(f"Expected text or file-like object, got {type(text)!r}")
 
-        delimited_spans = keywords.find_delimited_spans(text)
+        delimited_spans = keywords.find_delimited_spans(
+            text, self.nested_comments)
         span_openers = delimited_spans.openers
 
         rules = self._SQL_REGEX
@@ -186,9 +196,22 @@ class Lexer:
             rules = [(rx.fresh() if hasattr(rx, 'fresh') else rx, tt)
                      for rx, tt in rules]
 
+        # Set only if the text may contain a command such as DELIMITER //.
+        client = (self._delimiter_command.fresh(text)
+                  if self._delimiter_command is not None else None)
+
         iterable = enumerate(text)
+        active = rules
         for pos, char in iterable:
-            for rexmatch, action in rules:
+            if client is not None:
+                found = client.match(pos)
+                if found is not None:
+                    yield from found
+                    consume(iterable, sum(len(v) for _, v in found) - 1)
+                    continue
+                active = client.rules(pos, rules)
+
+            for rexmatch, action in active:
                 m = rexmatch(text, pos)
 
                 if not m:
@@ -207,15 +230,24 @@ class Lexer:
                     if resolved is None:
                         continue
                     end, ttype = resolved
+                    if client is not None and client.cuts(ttype, pos, end):
+                        continue
                     yield ttype, text[pos:end]
                 elif isinstance(action, tokens._TokenType):
+                    if client is not None and client.cuts(action, pos, end):
+                        continue
                     yield action, m.group()
                 elif action is keywords.PROCESS_AS_KEYWORD:
+                    if (client is not None
+                            and client.cuts(tokens.Keyword, pos, end)):
+                        continue
                     yield self.is_keyword(m.group())
 
                 consume(iterable, end - pos - 1)
                 break
             else:
+                if client is not None:
+                    client.cuts(tokens.Error, pos, pos + 1)
                 yield tokens.Error, char
 
 

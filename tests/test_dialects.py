@@ -25,14 +25,22 @@ def strings(sql, dialect):
 def test_available_lists_etlatlas_ids():
     names = dialects.available()
     for name in ('tsql', 'bigquery', 'snowflake', 'oracle', 'databricks',
-                 'teradata', 'redshift'):
+                 'teradata', 'redshift', 'postgres', 'mysql', 'spark',
+                 'trino'):
         assert name in names
     assert dialects.profiles_version()
 
 
 def test_aliases_and_case():
     assert dialects.get('MSSQL') is dialects.get('tsql')
-    assert dialects.get(' Spark ') is dialects.get('databricks')
+    assert dialects.get(' SparkSQL ') is dialects.get('spark')
+    assert dialects.get('PostgreSQL') is dialects.get('postgres')
+
+
+def test_spark_is_not_databricks():
+    # An alias of databricks until 0.8.0.
+    assert dialects.get('spark')['name'] == 'Apache Spark SQL'
+    assert dialects.get('spark') is not dialects.get('databricks')
 
 
 def test_unknown_dialect_raises_value_error():
@@ -147,6 +155,157 @@ def test_parse_format_and_split_take_dialect():
     assert out == "SELECT 'C:\\' AS p FROM t"
 
 
+# --- PostgreSQL, MySQL, Spark and Trino ---------------------------------------
+
+def test_postgres_plain_and_escape_strings():
+    # A backslash is an ordinary character, except in E'...'.
+    sql = r"SELECT 'C:\', E'it\'s', e'a''b\\', name'x' FROM t"
+    assert strings(sql, 'postgres') == [
+        r"'C:\'", r"E'it\'s'", r"e'a''b\\'", "'x'"]
+
+
+def test_postgres_dollar_quotes_and_identifiers():
+    toks = lexed('SELECT $q$n/a; $$ $q$, "a""b" FROM t', 'postgres')
+    assert (T.Literal, '$q$n/a; $$ $q$') in toks
+    assert (T.String.Symbol, '"a""b"') in toks
+
+
+def test_mysql_strings_and_identifiers():
+    sql = "SELECT `a b`, \"x\\\"y\", 'it''s', 'it\\'s' # note\nFROM t"
+    toks = lexed(sql, 'mysql')
+    assert (T.Name, '`a b`') in toks
+    assert strings(sql, 'mysql') == ['"x\\"y"', "'it''s'", "'it\\'s'"]
+    assert (T.Comment.Single, '# note\n') in toks
+
+
+@pytest.mark.parametrize('sql, comments', [
+    ('SELECT a--1', []),
+    ('SELECT a --1', []),
+    ('SELECT a -- 1', ['-- 1']),
+    ('SELECT a --\t1', ['--\t1']),
+    ('SELECT a --\nFROM t', ['--\n']),
+    ('SELECT a --', ['--']),
+])
+def test_mysql_dashes_need_a_space(sql, comments):
+    def found(dialect):
+        return [v for t, v in lexed(sql, dialect) if t in T.Comment]
+    assert found('mysql') == comments
+    # Elsewhere the two dashes are enough.
+    assert len(found('postgres')) == 1
+
+
+def _delimiters(sql, dialect='mysql'):
+    """The values of the commands and delimiters, with their token type."""
+    return [(tt, v) for tt, v in lexed(sql, dialect)
+            if tt is T.Command or (tt is T.Punctuation and v != ';')]
+
+
+def test_mysql_delimiter_command_tokens():
+    sql = 'delimiter  $$\nSELECT a$$\nDELIMITER ;\nSELECT 1;'
+    assert lexed(sql, 'mysql') == [
+        (T.Command, 'delimiter'), (T.Command, '$$'),
+        (T.Keyword.DML, 'SELECT'), (T.Name, 'a'), (T.Punctuation, '$$'),
+        (T.Command, 'DELIMITER'), (T.Command, ';'),
+        (T.Keyword.DML, 'SELECT'), (T.Number.Integer, '1'),
+        (T.Punctuation, ';')]
+
+
+def test_mysql_delimiter_ends_the_token_it_is_found_in():
+    # The client compares characters, not words, and minds the case.
+    sql = 'DELIMITER go\nEND GO category END_go'
+    assert lexed(sql, 'mysql')[2:] == [
+        (T.Keyword, 'END'), (T.Keyword, 'GO'), (T.Name, 'cate'),
+        (T.Punctuation, 'go'), (T.Name, 'ry'), (T.Name, 'END_'),
+        (T.Punctuation, 'go')]
+    assert lexed('DELIMITER $$\nBEGIN END$$', 'mysql')[-2:] == [
+        (T.Keyword, 'END'), (T.Punctuation, '$$')]
+
+
+@pytest.mark.parametrize('quoted', [
+    "'a // b'", '"//"', '`//`', '/* // */', '/*! // */', '# //\n', '-- //\n',
+    '$$ // $$',
+])
+def test_mysql_delimiter_is_not_found_inside(quoted):
+    sql = f'DELIMITER //\nSELECT {quoted}//'
+    assert _delimiters(sql)[2:] == [(T.Punctuation, '//')]
+
+
+@pytest.mark.parametrize('argument,delimiter', [
+    ("'//'", '//'), ('"$$"', '$$'), ('`|`', '|'), ('// -- c', '//'),
+    ('0123456789abcdef', '0123456789abcde'),  # the client keeps 15
+])
+def test_mysql_delimiter_argument(argument, delimiter):
+    sql = f'DELIMITER {argument}\nSELECT 1 {delimiter}'
+    assert lexed(sql, 'mysql')[-1] == (T.Punctuation, delimiter)
+
+
+@pytest.mark.parametrize('sql', [
+    'SELECT delimiter FROM t',
+    'SELECT a,\ndelimiter , b FROM t',
+    'SELECT a\ndelimiter FROM t',
+    'SELECT a FROM t WHERE\ndelimiter = 1',
+    'SELECT a FROM t WHERE\ndelimiter || b',
+    'DELIMITER',  # no argument
+    'DELIMITER\nSELECT 1',
+    'DELIMITER a\\b',  # the client refuses a backslash
+    'DELIMITER //',
+])
+def test_delimiter_that_is_not_a_command(sql):
+    dialect = 'postgres' if sql == 'DELIMITER //' else 'mysql'
+    assert not [v for tt, v in lexed(sql, dialect)
+                if tt is T.Command and v.upper() == 'DELIMITER']
+
+
+def test_default_lexer_has_no_delimiter_command():
+    sql = 'DELIMITER //\nSELECT 1//'
+    assert not [v for tt, v in tokenize(sql) if tt is T.Command]
+
+
+def test_spark_strings():
+    sql = r'''SELECT "say \"hi\"", 'it\'s', r'\d+', `a b` FROM t'''
+    assert strings(sql, 'spark') == [
+        r'"say \"hi\""', r"'it\'s'", r"r'\d+'"]
+    assert (T.Name, '`a b`') in lexed(sql, 'spark')
+
+
+def test_trino_strings():
+    sql = r"SELECT U&'\00E9', X'00', 'C:\', 'it''s', " + '"a""b" FROM t'
+    assert strings(sql, 'trino') == [
+        r"U&'\00E9'", "X'00'", r"'C:\'", "'it''s'"]
+    assert (T.String.Symbol, '"a""b"') in lexed(sql, 'trino')
+
+
+# --- nested comments ---------------------------------------------------------
+
+NESTED = '/* a /* b; */ c; */'
+
+
+@pytest.mark.parametrize('dialect', ['postgres', 'spark', 'databricks',
+                                     'tsql', 'fabric-warehouse'])
+def test_comments_nest(dialect):
+    assert lexed(f'{NESTED} SELECT 1', dialect)[0] == (
+        T.Comment.Multiline, NESTED)
+    assert lexed('/*+ x /* y */ z */ SELECT 1', dialect)[0] == (
+        T.Comment.Multiline.Hint, '/*+ x /* y */ z */')
+    # Stripped whole, like any other comment.
+    nested, plain = (
+        sqlparser.format(f'SELECT 1 {c} + 2', dialect=dialect,
+                         strip_comments=True) for c in (NESTED, '/* a */'))
+    assert nested == plain
+
+
+@pytest.mark.parametrize('dialect', [None, 'mysql', 'trino', 'oracle'])
+def test_comments_do_not_nest(dialect):
+    assert lexed(f'{NESTED} SELECT 1', dialect)[0] == (
+        T.Comment.Multiline, '/* a /* b; */')
+
+
+def test_unclosed_nested_comment_ends_at_the_first_closer():
+    # The text does not follow the rule, so it is read without nesting.
+    sql = '/* see /* below */ SELECT 1; /* x */ SELECT 2;'
+    assert sqlparser.split(sql, dialect='postgres') == sqlparser.split(sql)
+
+
 # --- robustness --------------------------------------------------------------
 
 def _seconds(fn):
@@ -161,6 +320,14 @@ def _seconds(fn):
     ('tsql', "x'"),
     ('oracle', "q'["),
     ('bigquery', "'''"),
+    ('postgres', "E'\\"),
+    ('postgres', '/* '),
+    ('postgres', "/* '/*' */* "),
+    ('spark', '/*/'),
+    ('mysql', '--'),
+    ('mysql', 'DELIMITER ab\n'),
+    ('mysql', 'DELIMITER a\\'),
+    ('mysql', 'DELIMITER ab\nxab'),
 ])
 def test_unclosed_quotes_lex_in_linear_time(dialect, unit):
     def run(n):

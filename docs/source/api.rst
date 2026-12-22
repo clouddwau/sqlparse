@@ -36,11 +36,12 @@ statements would run together, as in sqlparse 0.6.1.
 
 A dialect is an `ETLAtlas <https://github.com/clouddwau/ETLAtlas>`_ dialect
 id. :func:`sqlparser.dialects.available` lists them: ``azure-sql``,
-``bigquery``, ``databricks``, ``fabric-warehouse``, ``oracle``, ``redshift``,
-``snowflake``, ``synapse-dedicated``, ``synapse-serverless``, ``teradata``,
-``teradata-bteq`` and ``tsql``. A few aliases also work (``mssql``,
-``spark``, ...); :ref:`dialect-list` has them all. You can also pass a profile dict in the same shape, with a
-``lexical`` key.
+``bigquery``, ``databricks``, ``fabric-warehouse``, ``mysql``, ``oracle``,
+``postgres``, ``redshift``, ``snowflake``, ``spark``, ``synapse-dedicated``,
+``synapse-serverless``, ``teradata``, ``teradata-bteq``, ``trino`` and
+``tsql``. A few aliases also work (``mssql``, ``postgresql``, ...);
+:ref:`dialect-list` has them all. You can also pass a profile dict in the
+same shape, with a ``lexical`` key.
 
 The settings come from ETLAtlas dialect profiles bundled with the package.
 Anything a profile does not record keeps the default behaviour.
@@ -68,18 +69,34 @@ A dialect also changes where statements end:
   SELECT``, the statement after ``WITH ... AS (...)``, the body of ``IF``
   and ``ELSE``, ``SET`` in an ``UPDATE``, ``MERGE ... THEN UPDATE``,
   ``ALTER TABLE ... ALTER COLUMN``, ``DROP TABLE IF EXISTS`` and the like.
+  A FROM-first query, as in Fabric (``FROM t SELECT a``), is one statement.
   Statements inside ``BEGIN ... END`` stay together.
+* **Delimiter commands.** In ``mysql``, ``DELIMITER //`` is a command of the
+  mysql client: a statement of its own that ends with its line. After it, a
+  statement ends at ``//``, which is returned as a statement of its own, and
+  ``;`` ends none, until ``DELIMITER ;``. As in the client, the delimiter
+  counts anywhere outside quotes and comments, also inside a word
+  (``END$$``).
 * **Blocks.** Inside ``BEGIN ... END``, ``IF``, ``LOOP``, ``FOR`` and
   ``WHILE`` open a nested block only where the dialect closes it with
-  ``END IF``, ``END LOOP``, ... (not in T-SQL).
+  ``END IF``, ``END LOOP``, ... (not in T-SQL). FastLoad's ``BEGIN LOADING``
+  opens none in the Teradata dialects.
+
+Where the profile says that ``/* */`` comments nest (PostgreSQL, Spark,
+Databricks, the T-SQL family), a comment ends at the ``*/`` that matches its
+``/*``. If there is none, comments end at the first ``*/``, as in the other
+dialects.
 
 .. code-block:: python
 
    >>> sqlparser.split("TRUNCATE TABLE stg\nINSERT INTO stg SELECT * FROM src\nGO\n", dialect="tsql")
    ['TRUNCATE TABLE stg', 'INSERT INTO stg SELECT * FROM src', 'GO']
+   >>> sqlparser.split("DELIMITER //\nCREATE PROCEDURE p() BEGIN SELECT 1; END//\nDELIMITER ;\nCALL p();", dialect="mysql")
+   ['DELIMITER //', 'CREATE PROCEDURE p() BEGIN SELECT 1; END', '//', 'DELIMITER ;', 'CALL p();']
 
-Separators and line commands are returned so that no text is lost; skip
-them by their text if you don't need them. Whitespace and a comment after
+Separators, line commands, delimiter commands and the delimiters they set
+are returned so that no text is lost; skip them by their text if you don't
+need them. Whitespace and a comment after
 the end of a statement on the same line stay with it, as after a ``;``.
 
 :func:`sqlparser.dialects.split_rules` returns these settings for a

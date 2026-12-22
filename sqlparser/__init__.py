@@ -15,7 +15,7 @@ from sqlparser import cli, dialects, engine, filters, formatter, sql, tokens
 from sqlparser.engine import grouping
 from sqlparser.engine.grouping import DEFAULT
 
-__version__ = "0.8.0"
+__version__ = "0.9.0"
 __all__ = ["cli", "dialects", "engine", "filters", "formatter", "sql", "tokens"]
 
 Dialect = str | dict | None
@@ -108,9 +108,12 @@ def format(
     out = []
     for i, part in enumerate(parts):
         out.append(part)
-        if (i + 1 < len(parts) and seps[i] and part and parts[i + 1]
-                and not part[-1].isspace() and not parts[i + 1][0].isspace()):
-            out.append(seps[i])
+        if i + 1 < len(parts) and seps[i] and part and parts[i + 1]:
+            after = parts[i + 1]
+            between = (part[len(part.rstrip()):]
+                       + after[:len(after) - len(after.lstrip())])
+            if not between or (seps[i] == '\n' and '\n' not in between):
+                out.append(seps[i])
     return "".join(out)
 
 

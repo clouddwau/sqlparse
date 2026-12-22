@@ -42,6 +42,7 @@ _DOLLAR_QUOTE_OPENER_OK = re.compile(r'(?<![\w"$])', re.UNICODE)
 _COMMENT_HINT_OPEN = re.compile(r'/\*\+')
 _COMMENT_OPEN = re.compile(r'/\*(?!\+)')
 _COMMENT_CLOSE = re.compile(r'\*/')
+_COMMENT_DELIM = re.compile(r'/\*|\*/')
 
 # All multiline comments share a single closer (`*/`), so one bucket is
 # enough; dollar-quoted literals are bucketed by their tag.
@@ -56,11 +57,17 @@ class DelimitedSpans:
     not upfront: a `/*`, `*/` or `$$` inside a string literal or behind a
     `--` comment is not a delimiter at all, and resolving it eagerly would
     consume the partner of the next real delimiter.
+
+    With `nested_text`, the text itself, comments nest: a ``/*`` inside one
+    needs its own ``*/``. If a comment never closes that way, the text does
+    not follow the rule, and from there on comments end at the first ``*/``.
+    That also keeps many unclosed openers linear: only one scan can fail.
     """
 
-    __slots__ = ('_closers', 'openers')
+    __slots__ = ('_closers', '_nested_text', 'openers')
 
-    def __init__(self, openers, closers):
+    def __init__(self, openers, closers, nested_text=None):
+        self._nested_text = nested_text
         #: start offset -> (offset behind the opener, tag, token type)
         self.openers = openers
         #: tag -> ([closer start, ...], [closer end, ...]), both ascending
@@ -72,6 +79,13 @@ class DelimitedSpans:
         regex that never finds its closing delimiter fails to match.
         """
         opener_end, tag, ttype = self.openers[pos]
+        if tag == _COMMENT_TAG and self._nested_text is not None:
+            depth = 1
+            for m in _COMMENT_DELIM.finditer(self._nested_text, opener_end):
+                depth += 1 if m.group() == '/*' else -1
+                if depth == 0:
+                    return m.end(), ttype
+            self._nested_text = None
         starts, ends = self._closers[tag]
         idx = bisect_left(starts, opener_end)
         if idx == len(starts):
@@ -82,9 +96,10 @@ class DelimitedSpans:
 _NO_SPANS = DelimitedSpans({}, {})
 
 
-def find_delimited_spans(text):
+def find_delimited_spans(text, nested_comments=False):
     """Locate the delimiters of dollar-quoted literals and multiline
     comments in `text` and return them as a :class:`DelimitedSpans`.
+    `nested_comments` says whether a comment may contain another.
     """
     has_dollar = '$' in text
     # A comment can only ever open on "/*"; without it "*/" alone can
@@ -119,7 +134,8 @@ def find_delimited_spans(text):
         for m in _COMMENT_CLOSE.finditer(text):
             starts.append(m.start())
             ends.append(m.end())
-    return DelimitedSpans(openers, closers)
+    return DelimitedSpans(
+        openers, closers, text if nested_comments else None)
 
 
 SQL_REGEX = [

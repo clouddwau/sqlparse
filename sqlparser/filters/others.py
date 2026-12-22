@@ -164,8 +164,11 @@ class SpacesAroundOperatorsFilter:
 class StripTrailingSemicolonFilter:
 
     def process(self, stmt):
+        # Not the argument of DELIMITER ; (a T.Command).
         while stmt.tokens and (stmt.tokens[-1].is_whitespace
-                               or stmt.tokens[-1].value == ';'):
+                               or (stmt.tokens[-1].value == ';'
+                                   and stmt.tokens[-1].ttype
+                                   is not T.Command)):
             stmt.tokens.pop()
         return stmt
 
@@ -183,8 +186,10 @@ class SerializerUnicode:
 class StatementSeparator:
     """Record what must separate a statement from the next one.
 
-    Nothing after a ";", a newline after a trailing line comment, else a
-    space. Only used with a dialect, where a statement may end without ";".
+    Nothing after a ";" (a space if a delimiter such as ";;" follows), a
+    newline after a trailing line comment and on both sides of a delimiter
+    command (``DELIMITER //``), else a space. Only used with a dialect,
+    where a statement may end without ";".
     """
 
     def __init__(self, seps):
@@ -193,6 +198,16 @@ class StatementSeparator:
     def process(self, stmt):
         tokens = [t for t in stmt.flatten() if not t.is_whitespace]
         last = tokens[-1] if tokens else None
+        code = next((t for t in tokens if t.ttype not in T.Comment), None)
+        if (code is not None and code.ttype is T.Command
+                and not code.value.startswith('\\')):  # not psql's \d
+            if self.seps:
+                self.seps[-1] = '\n'
+            self.seps.append('\n')
+            return stmt
+        if (self.seps and self.seps[-1] == '' and code is not None
+                and code.ttype is T.Punctuation and len(code.value) > 1):
+            self.seps[-1] = ' '
         if last is None or last.match(T.Punctuation, ';'):
             self.seps.append('')
         elif last.ttype in T.Comment.Single or (

@@ -54,6 +54,37 @@ def test_grows_needs_two_steps_of_super_linear_growth():
     assert regex_audit.grows(None, '', 'a', 100, tiny) is None
 
 
+def spiky_measure(times, spikes):
+    """Like fake_measure, but the nth measurement of a length listed in
+    `spikes` as (length, n) takes the time given there instead."""
+    calls = {}
+
+    def measure(fn, text, repeat=1):
+        n = calls[len(text)] = calls.get(len(text), 0) + 1
+        return spikes.get((len(text), n), times[len(text)])
+    return measure
+
+
+def test_grows_ignores_a_busy_machine():
+    # Seen in 0.9.0: one slow 4x run of input that lexes in 0.1 ms, then a
+    # ratio of two times that are both timer noise.
+    fast = {100: 0.02, 400: 0.1, 1600: 0.8}
+    spike = spiky_measure(fast, {(400, 1): 2.6})
+    assert regex_audit.grows(None, '', 'a', 100, spike) is None
+    # Linear input above the noise, slowed down while both sizes are first
+    # measured (4.8 ms to 33.5 ms was seen on a macOS runner).
+    linear = {100: 1.2, 400: 4.8, 1600: 19.2}
+    busy = spiky_measure(linear, {(400, 1): 7.0, (1600, 1): 40.0})
+    assert regex_audit.grows(None, '', 'a', 100, busy) is None
+
+
+def test_grows_reports_quadratic_growth_on_a_busy_machine():
+    times = {100: 1.0, 400: 16.0, 1600: 256.0}
+    busy = spiky_measure(times, {(400, 2): 90.0, (1600, 1): 900.0,
+                                 (1600, 3): 700.0})
+    assert regex_audit.grows(None, '', 'a', 100, busy) == (1, 16, 256)
+
+
 def test_build_repeats_the_unit_after_the_prefix():
     assert regex_audit.build("q'[", 'ab', 7) == "q'[ababab"
     assert regex_audit.build('', 'abc', 1) == 'abc'
