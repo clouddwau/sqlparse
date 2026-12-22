@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 env:
-  ETLATLAS_REF: 42685af3e46d6e78c423992dd3e510e0a54fc39b  # clouddwau/ETLAtlas, bump with the baseline
+  ETLATLAS_REF: 138cbb32132035f06ae65b4467b1584739e058ae  # clouddwau/ETLAtlas, bump with the baseline
   ETLATLAS_NIGHTLY_REF: main
 
 jobs:

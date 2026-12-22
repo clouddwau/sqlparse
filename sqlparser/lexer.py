@@ -28,6 +28,9 @@ class Lexer:
     _dialect_instances = {}
     _dialect_lock = Lock()
 
+    # Whether /* */ comments nest; set from the profile of a dialect.
+    nested_comments = False
+
     # Development notes:
     # - This class is prepared to be able to support additional SQL dialects
     #   in the future by adding additional functions that take the place of
@@ -85,6 +88,7 @@ class Lexer:
         from sqlparser import dialects
         self.default_initialization()
         self.set_SQL_REGEX(dialects.sql_regex(dialect))
+        self.nested_comments = dialects.nested_comments(dialect)
         self.add_keywords(dialects.extra_keywords(dialect))
         self.dialect = dialects.get(dialect)
         self.split_rules = dialects.split_rules(dialect)
@@ -114,6 +118,7 @@ class Lexer:
         self._stateful = False
         self.dialect = None
         self.split_rules = None
+        self.nested_comments = False
 
     def set_SQL_REGEX(self, SQL_REGEX):
         """Set the list of regex that will parse the SQL."""
@@ -178,7 +183,8 @@ class Lexer:
         else:
             raise TypeError(f"Expected text or file-like object, got {type(text)!r}")
 
-        delimited_spans = keywords.find_delimited_spans(text)
+        delimited_spans = keywords.find_delimited_spans(
+            text, self.nested_comments)
         span_openers = delimited_spans.openers
 
         rules = self._SQL_REGEX

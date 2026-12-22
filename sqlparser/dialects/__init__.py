@@ -33,8 +33,8 @@ ALIASES = {
     'azuresql': 'azure-sql',
     'fabric': 'fabric-warehouse',
     'synapse': 'synapse-dedicated',
-    'spark': 'databricks',
-    'sparksql': 'databricks',
+    'postgresql': 'postgres',
+    'sparksql': 'spark',
     'bteq': 'teradata-bteq',
 }
 
@@ -107,10 +107,13 @@ class QuotedString(StatefulRule):
     starting there lines up with it again one character later. So after the
     first failure the rule stops scanning, which keeps input with thousands of
     unclosed quotes linear instead of quadratic.
+
+    With `need_prefix` the literal only matches with one of its `prefixes`
+    (PostgreSQL's ``E'...'``, whose escapes differ from a plain ``'...'``).
     """
 
     def __init__(self, quote, ttype, doubled=False, backslash=False,
-                 prefixes=(), triple=False):
+                 prefixes=(), triple=False, need_prefix=False):
         self.quote = quote * 3 if triple else quote
         self.ttype = ttype
         q = re.escape(quote)
@@ -131,13 +134,19 @@ class QuotedString(StatefulRule):
         if prefixes:
             choice = '|'.join(re.escape(p) for p in
                               sorted(prefixes, key=len, reverse=True))
-            prefix = f'(?:(?<![\\w$])(?i:{choice}))?'
+            prefix = f'(?:(?<![\\w$])(?i:{choice}))'
+            if not need_prefix:
+                prefix += '?'
         self.pattern = prefix + core
         self._rx = re.compile(self.pattern)
+        # Where a failed match means an unclosed literal. A plain quote is
+        # not one for a rule that needs its prefix.
+        self._opener = re.compile(
+            (prefix if need_prefix else '') + re.escape(self.quote))
 
     def fresh(self):
         rx_match = self._rx.match
-        opener = self.quote
+        opener_match = self._opener.match
         dead = False
 
         def match(text, pos):
@@ -145,7 +154,7 @@ class QuotedString(StatefulRule):
             if dead:
                 return None
             m = rx_match(text, pos)
-            if m is None and text.startswith(opener, pos):
+            if m is None and opener_match(text, pos):
                 dead = True
             return m
         return match
@@ -194,6 +203,9 @@ class QQuote(StatefulRule):
         return match
 
 
+# MySQL reads "--" as a comment only before whitespace, a control character or
+# the end of the text; "a--1" is a minus minus 1. ETLAtlas records it as "-- ".
+_DASHES_THEN_SPACE = r'--(?=[\s\x00-\x1f]|$)'
 _LINE_END = r'.*?(\r\n|\r|\n|$)'
 _DEFAULT_SINGLE = r"'(''|\\'|[^'])*'"
 _DEFAULT_DOUBLE = (r'"(""|\\"|[^"])*"', r'(""|".*?[^\\]")')
@@ -236,6 +248,12 @@ def sql_regex(dialect):
                 backslash=e['backslash']))
         if any(q.lower().startswith("q'") for q in quotes):
             string_rules.append(QQuote())
+        if (escapes is not None and '\\' not in escapes
+                and 'E' in (p.upper() for p in prefixes)):
+            # E'...' takes backslash escapes where '...' does not.
+            string_rules.append(QuotedString(
+                "'", tokens.String.Single, doubled=True, backslash=True,
+                prefixes=('E',), need_prefix=True))
         if escapes is not None:
             # Without recorded escapes the default single-quote rule stays.
             string_rules.append(QuotedString(
@@ -250,13 +268,14 @@ def sql_regex(dialect):
                 '"', tokens.String.Symbol, doubled=True))
 
     def comment_rules():
-        markers = [c for c in comments if c in ('--', '#', '//')]
+        markers = [c for c in comments if c in ('--', '-- ', '#', '//')]
         if not markers:
             return []
         rules = []
         if '--' in markers:
             rules.append((r'--\+' + _LINE_END, tokens.Comment.Single.Hint))
-        alts = '|'.join(re.escape(m) for m in markers)
+        alts = '|'.join(_DASHES_THEN_SPACE if m == '-- ' else re.escape(m)
+                        for m in markers)
         rules.append((f'(?:{alts})' + _LINE_END, tokens.Comment.Single))
         return rules
 
@@ -293,6 +312,11 @@ def sql_regex(dialect):
                             tokens.Name.Placeholder))
         out.append((rx, tt))
     return out
+
+
+def nested_comments(dialect):
+    """True if the profile says that ``/* */`` comments nest."""
+    return bool(get(dialect)['lexical'].get('nested_comments'))
 
 
 def extra_keywords(dialect):

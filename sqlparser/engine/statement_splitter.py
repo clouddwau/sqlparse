@@ -39,6 +39,10 @@ CONTINUE_AFTER = frozenset((
 # IF ... THEN/ELSE UPDATE, MERGE ... THEN INSERT, CREATE VIEW ... AS SELECT.
 BODY_AFTER = frozenset(('THEN', 'ELSE', 'AS'))
 
+# A FROM right after one of these, or at the start of a statement, begins a
+# query written FROM-first: FROM t SELECT a (Fabric). Its SELECT is part of it.
+FROM_FIRST_AFTER = BODY_AFTER | {'UNION', 'UNION ALL', 'EXCEPT', 'INTERSECT'}
+
 # The statement after WITH ... AS (...).
 CTE_MAIN = frozenset(('SELECT', 'INSERT', 'UPDATE', 'DELETE', 'MERGE'))
 
@@ -133,6 +137,7 @@ class StatementSplitter:
         self._verb = None
         self._body = False  # an IF or WHILE that waits for its statement
         self._cte = False  # a WITH that waits for its statement
+        self._from_first = False  # a FROM that waits for its SELECT
         self._seen = set()
         self._prev = self._prev2 = (None, None)  # (ttype, upper value)
 
@@ -421,7 +426,8 @@ class StatementSplitter:
             # BEGIN TRAN: T-SQL lexes TRAN as a name, and 0.6.1 only looks
             # for keywords after BEGIN.
             level_ttype = T.Keyword
-        self.level += self._change_splitlevel(level_ttype, value)
+        if not self._ends_repeat(ttype, value, nxt):
+            self.level += self._change_splitlevel(level_ttype, value)
         self.tokens.append(sql.Token(ttype, value))
         if ttype is T.Punctuation and value == ';':
             self._seen_begin = False
@@ -431,6 +437,16 @@ class StatementSplitter:
                             T.Comment.Multiline)
               and not (ttype is T.Keyword and value.upper() == 'BEGIN')):
             self._seen_begin = False
+
+    def _ends_repeat(self, ttype, value, nxt):
+        """True for the END of END REPEAT, which lexes as two keywords.
+        REPEAT opens no block here (it is also a function), so its END must
+        not close the one around it."""
+        nested = self._rules.nested_blocks
+        return (ttype in T.Keyword and value.upper() == 'END'
+                and nxt is not None and nxt[1].upper() == 'REPEAT'
+                and nested is not None and 'REPEAT' in nested
+                and self._block_stack[-1:] != ['CASE'])
 
     def _cut(self):
         """Yield the statement so far and start the next with what follows
@@ -465,6 +481,8 @@ class StatementSplitter:
         if last in BODY_AFTER:
             return 'body'
         if last in CONTINUE_AFTER:
+            return 'part'
+        if self._from_first and word == 'SELECT':
             return 'part'
         verb, seen = self._verb, self._seen
         after = _first_word(nxt[1]) if nxt else ''
@@ -509,6 +527,11 @@ class StatementSplitter:
             self._seen.add('SOURCE')
         top = self._parenthesis_level == 0 and not self._block_stack
         if top:
+            if word == 'SELECT':
+                self._from_first = False
+            elif word == 'FROM' and (not self._content
+                                     or self._prev[1] in FROM_FIRST_AFTER):
+                self._from_first = True
             if word == 'VALUES':
                 self._seen.add('SOURCE')
             elif word == 'SET':

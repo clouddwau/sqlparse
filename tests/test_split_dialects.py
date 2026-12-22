@@ -311,3 +311,73 @@ def test_get_type_of_split_statements():
     sql = 'TRUNCATE TABLE t\nINSERT INTO t SELECT 1\nGO\nDROP TABLE t'
     types = [s.get_type() for s in sqlparser.parse(sql, dialect='tsql')]
     assert types == ['TRUNCATE', 'INSERT', 'UNKNOWN', 'DROP']
+
+
+# --- FROM-first queries (Fabric) -----------------------------------------
+
+@pytest.mark.parametrize('sql', [
+    "FROM t AS o\nSELECT o.a\nWHERE o.b = 'x'",
+    'INSERT INTO d\nFROM t JOIN s ON s.a = t.a\nSELECT t.a\nGROUP BY ALL',
+    'CREATE VIEW v AS\nFROM t\nSELECT a',
+    'FROM t\nSELECT a\nUNION ALL\nFROM s\nSELECT b',
+    'IF @x = 1\n  FROM t\n  SELECT a\nELSE\n  FROM s\n  SELECT b',
+    'WITH c AS (FROM t SELECT a)\nFROM c\nSELECT a',
+    'FROM (SELECT a FROM t) AS q\nSELECT a',
+])
+def test_from_first_query_is_one_statement(sql):
+    assert_split(sql, 'fabric-warehouse', [sql])
+
+
+def test_from_first_takes_one_select():
+    sql = 'FROM t\nSELECT a\nSELECT b\nDELETE FROM t\nSELECT c FROM t\nSELECT d'
+    assert_split(sql, 'fabric-warehouse', [
+        'FROM t\nSELECT a', 'SELECT b', 'DELETE FROM t', 'SELECT c FROM t',
+        'SELECT d'])
+
+
+# --- PostgreSQL, MySQL, Spark and Trino ----------------------------------
+
+@pytest.mark.parametrize('stmt', [
+    'DO $$\nBEGIN\n  UPDATE t SET a = 1;\nEND;\n$$;',
+    ('CREATE OR REPLACE FUNCTION f() RETURNS trigger AS $body$\nBEGIN\n'
+     '  NEW.a := 1; RETURN NEW;\nEND;\n$body$ LANGUAGE plpgsql;'),
+    ('CREATE FUNCTION f() RETURNS int LANGUAGE sql\nBEGIN ATOMIC\n'
+     '  SELECT CASE WHEN true THEN 1 END;\n  SELECT 2;\nEND;'),
+    'BEGIN;', 'COMMIT;',
+    'SELECT 1 /* a /* b; */ c; */;',
+])
+def test_postgres_statements_end_at_their_semicolon(stmt):
+    assert_split(f'{stmt}\nSELECT 1;', 'postgres', [stmt, 'SELECT 1;'])
+
+
+@pytest.mark.parametrize('body', [
+    'REPEAT\n    SET i = i + 1;\n  UNTIL i > 5 END REPEAT;',
+    'WHILE i > 0 DO\n    SET i = i - 1;\n  END WHILE;',
+    'l: LOOP\n    LEAVE l;\n  END LOOP l;',
+    'IF i IS NULL THEN\n    SET i = 1;\n  END IF;',
+    "SELECT REPEAT('a', 3), CASE WHEN i THEN 1 END;",
+])
+def test_mysql_routine_with_blocks(body):
+    proc = f'CREATE PROCEDURE p()\nBEGIN\n  {body}\n  SELECT 1;\nEND;'
+    assert_split(f'{proc}\nSELECT 2;', 'mysql', [proc, 'SELECT 2;'])
+
+
+@pytest.mark.parametrize('dialect', ['bigquery', 'snowflake', 'databricks',
+                                     'mysql', 'teradata'])
+def test_end_repeat_does_not_close_the_block_around_it(dialect):
+    block = ('BEGIN\n  REPEAT\n    SET x = x + 1;\n  UNTIL x > 3\n'
+             '  END REPEAT;\n  SELECT 1;\nEND;')
+    assert_split(f'{block}\nSELECT 2;', dialect, [block, 'SELECT 2;'])
+
+
+def test_trino_function_with_a_block():
+    func = ('CREATE FUNCTION f(x bigint) RETURNS bigint\nBEGIN\n'
+            '  DECLARE y bigint DEFAULT 1;\n  IF x > 1 THEN\n'
+            '    RETURN y;\n  END IF;\n  RETURN x;\nEND;')
+    assert_split(f'{func}\nSELECT 1;', 'trino', [func, 'SELECT 1;'])
+
+
+def test_spark_script():
+    script = ('BEGIN\n  DECLARE x INT DEFAULT 0;\n  WHILE x < 3 DO\n'
+              '    SET x = x + 1;\n  END WHILE;\nEND;')
+    assert_split(f'{script}\nSELECT 1;', 'spark', [script, 'SELECT 1;'])

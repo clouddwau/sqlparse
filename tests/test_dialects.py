@@ -25,14 +25,22 @@ def strings(sql, dialect):
 def test_available_lists_etlatlas_ids():
     names = dialects.available()
     for name in ('tsql', 'bigquery', 'snowflake', 'oracle', 'databricks',
-                 'teradata', 'redshift'):
+                 'teradata', 'redshift', 'postgres', 'mysql', 'spark',
+                 'trino'):
         assert name in names
     assert dialects.profiles_version()
 
 
 def test_aliases_and_case():
     assert dialects.get('MSSQL') is dialects.get('tsql')
-    assert dialects.get(' Spark ') is dialects.get('databricks')
+    assert dialects.get(' SparkSQL ') is dialects.get('spark')
+    assert dialects.get('PostgreSQL') is dialects.get('postgres')
+
+
+def test_spark_is_not_databricks():
+    # An alias of databricks until 0.8.0.
+    assert dialects.get('spark')['name'] == 'Apache Spark SQL'
+    assert dialects.get('spark') is not dialects.get('databricks')
 
 
 def test_unknown_dialect_raises_value_error():
@@ -147,6 +155,90 @@ def test_parse_format_and_split_take_dialect():
     assert out == "SELECT 'C:\\' AS p FROM t"
 
 
+# --- PostgreSQL, MySQL, Spark and Trino ---------------------------------------
+
+def test_postgres_plain_and_escape_strings():
+    # A backslash is an ordinary character, except in E'...'.
+    sql = r"SELECT 'C:\', E'it\'s', e'a''b\\', name'x' FROM t"
+    assert strings(sql, 'postgres') == [
+        r"'C:\'", r"E'it\'s'", r"e'a''b\\'", "'x'"]
+
+
+def test_postgres_dollar_quotes_and_identifiers():
+    toks = lexed('SELECT $q$n/a; $$ $q$, "a""b" FROM t', 'postgres')
+    assert (T.Literal, '$q$n/a; $$ $q$') in toks
+    assert (T.String.Symbol, '"a""b"') in toks
+
+
+def test_mysql_strings_and_identifiers():
+    sql = "SELECT `a b`, \"x\\\"y\", 'it''s', 'it\\'s' # note\nFROM t"
+    toks = lexed(sql, 'mysql')
+    assert (T.Name, '`a b`') in toks
+    assert strings(sql, 'mysql') == ['"x\\"y"', "'it''s'", "'it\\'s'"]
+    assert (T.Comment.Single, '# note\n') in toks
+
+
+@pytest.mark.parametrize('sql, comments', [
+    ('SELECT a--1', []),
+    ('SELECT a --1', []),
+    ('SELECT a -- 1', ['-- 1']),
+    ('SELECT a --\t1', ['--\t1']),
+    ('SELECT a --\nFROM t', ['--\n']),
+    ('SELECT a --', ['--']),
+])
+def test_mysql_dashes_need_a_space(sql, comments):
+    def found(dialect):
+        return [v for t, v in lexed(sql, dialect) if t in T.Comment]
+    assert found('mysql') == comments
+    # Elsewhere the two dashes are enough.
+    assert len(found('postgres')) == 1
+
+
+def test_spark_strings():
+    sql = r'''SELECT "say \"hi\"", 'it\'s', r'\d+', `a b` FROM t'''
+    assert strings(sql, 'spark') == [
+        r'"say \"hi\""', r"'it\'s'", r"r'\d+'"]
+    assert (T.Name, '`a b`') in lexed(sql, 'spark')
+
+
+def test_trino_strings():
+    sql = r"SELECT U&'\00E9', X'00', 'C:\', 'it''s', " + '"a""b" FROM t'
+    assert strings(sql, 'trino') == [
+        r"U&'\00E9'", "X'00'", r"'C:\'", "'it''s'"]
+    assert (T.String.Symbol, '"a""b"') in lexed(sql, 'trino')
+
+
+# --- nested comments ---------------------------------------------------------
+
+NESTED = '/* a /* b; */ c; */'
+
+
+@pytest.mark.parametrize('dialect', ['postgres', 'spark', 'databricks',
+                                     'tsql', 'fabric-warehouse'])
+def test_comments_nest(dialect):
+    assert lexed(f'{NESTED} SELECT 1', dialect)[0] == (
+        T.Comment.Multiline, NESTED)
+    assert lexed('/*+ x /* y */ z */ SELECT 1', dialect)[0] == (
+        T.Comment.Multiline.Hint, '/*+ x /* y */ z */')
+    # Stripped whole, like any other comment.
+    nested, plain = (
+        sqlparser.format(f'SELECT 1 {c} + 2', dialect=dialect,
+                         strip_comments=True) for c in (NESTED, '/* a */'))
+    assert nested == plain
+
+
+@pytest.mark.parametrize('dialect', [None, 'mysql', 'trino', 'oracle'])
+def test_comments_do_not_nest(dialect):
+    assert lexed(f'{NESTED} SELECT 1', dialect)[0] == (
+        T.Comment.Multiline, '/* a /* b; */')
+
+
+def test_unclosed_nested_comment_ends_at_the_first_closer():
+    # The text does not follow the rule, so it is read without nesting.
+    sql = '/* see /* below */ SELECT 1; /* x */ SELECT 2;'
+    assert sqlparser.split(sql, dialect='postgres') == sqlparser.split(sql)
+
+
 # --- robustness --------------------------------------------------------------
 
 def _seconds(fn):
@@ -161,6 +253,11 @@ def _seconds(fn):
     ('tsql', "x'"),
     ('oracle', "q'["),
     ('bigquery', "'''"),
+    ('postgres', "E'\\"),
+    ('postgres', '/* '),
+    ('postgres', "/* '/*' */* "),
+    ('spark', '/*/'),
+    ('mysql', '--'),
 ])
 def test_unclosed_quotes_lex_in_linear_time(dialect, unit):
     def run(n):
