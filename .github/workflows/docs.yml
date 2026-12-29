@@ -37,7 +37,7 @@ jobs:
     - name: Check links
       run: uv run --group dev sphinx-build -W --keep-going -b linkcheck docs/source docs/build/linkcheck
 
-    - uses: actions/upload-pages-artifact@v3
+    - uses: actions/upload-pages-artifact@v5
       if: github.event_name != 'pull_request'
       with:
         path: docs/build/html
@@ -54,4 +54,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
     - id: deployment
-      uses: actions/deploy-pages@v4
+      uses: actions/deploy-pages@v5
